@@ -540,7 +540,7 @@ const ENGINE = {
     const roic = nopat/invested*100;
     const valueNow = (ebitda+synergies)*sc.exitMultiple - litCost - ecbLoss - hedgeCost;
     const valueCreated = valueNow - invested;
-    const price = A.price*(1 + valueCreated/A.mcap*0.6 - 0.04);
+    const price = A.price*(1 + valueCreated/A.mcap*0.8 - (valueCreated<0?0.03:0));
     const planInvested=t.ev+t.earnout+10; const plan = { revenue:650, ebitda:78, synergies:T.synergies, conv:0.70, lev:0.7, roic:(78-(T.da+2))*(1-A.tax/100)/planInvested*100 };
     return { agri, revenue, ebitda, synergies, rate, conv, eoPaid, settle, recovered, litCost, ecbLoss, hedgeCost, exportGain, oneTime, netDebt, lev, roic, valueNow, valueCreated, invested, price, plan, why, ceoLeaves, chemistsLeave,
       bridge:[["Price paid (EV)",-t.ev],["Earn-out paid",-eoPaid],["One-time costs",-oneTime],["Business value at "+sc.exitMultiple+"x",ebitda*sc.exitMultiple],["Synergies delivered",synergies*sc.exitMultiple],["Litigation not recovered",-litCost],["Currency loss on loan",-ecbLoss-hedgeCost]] };
@@ -593,7 +593,7 @@ function renderRail(){
   });
 }
 function render(){
-  renderRail();
+  renderRail(); document.getElementById("aside").style.display=""; document.getElementById("main").style.gridColumn="";
   const main=document.getElementById("main"), aside=document.getElementById("aside");
   const V={intro:[INTRO,ASIDE_INTRO],r1:[R1,ASIDE_R1],r2:[R2,ASIDE_R2],r3:[R3,ASIDE_R3],r4:[R4,ASIDE_R4],sandbox:[SANDBOX,ASIDE_SANDBOX]}[S.view]||[INTRO,ASIDE_INTRO];
   main.innerHTML=V[0](); aside.innerHTML=V[1]();
@@ -764,7 +764,7 @@ function wireR2(){
     document.getElementById("valMaths").innerHTML=`Stand-alone = ${f(adj,0)} × ${r.mult} = <b>${cr(v.standalone)}</b>\nSynergy value = ${T.synergies} × ${r.mult} = ${cr(v.synValue)}; you pay ${r.synShare}% = <b>${cr(v.synPaid)}</b>\nDebt-like items = <b>−${cr(r.debtLike)}</b>\nMax EV = ${f(v.standalone,0)} + ${f(v.synPaid,0)} − ${f(r.debtLike,0)} = <b>${cr(v.maxEV)}</b>\nEffective multiple at max = ${f(v.maxEV/adj,1)}x normalised EBITDA`;
     const ev=+r.maxEV||v.maxEV, m=ENGINE.epsMix(ev,adj,r.cashPct);
     document.getElementById("cashPctVal").textContent=`${r.cashPct}% cash · ${100-r.cashPct}% Vardhan shares · at your max EV of ${cr(ev)}`;
-    document.getElementById("mixOut").innerHTML=`<div class="kpi"><div class="eyebrow">EPS after</div><div class="v ${m.eps<A.eps?"bad":"good"}">₹${f(m.eps,1)}</div><small>vs ₹${f(A.eps,1)} (${f((m.eps/A.eps-1)*100,1)}%)</small></div><div class="kpi"><div class="eyebrow">New shares</div><div class="v">${f(m.newShares,2)} Cr</div><small>exchange ratio ${f(m.stock/A.price/1,2)} per Cr of equity</small></div><div class="kpi"><div class="eyebrow">Promoter after</div><div class="v">${f(m.promoter,1)}%</div><small>from ${A.promoter}%</small></div><div class="kpi"><div class="eyebrow">Cash used</div><div class="v">${cr(m.cash)}</div><small>of ${cr(A.cash)} on hand</small></div>`;
+    document.getElementById("mixOut").innerHTML=`<div class="kpi"><div class="eyebrow">EPS after</div><div class="v ${m.eps<A.eps?"bad":"good"}">₹${f(m.eps,1)}</div><small>vs ₹${f(A.eps,1)} (${f((m.eps/A.eps-1)*100,1)}%)</small></div><div class="kpi"><div class="eyebrow">New shares</div><div class="v">${f(m.newShares,2)} Cr</div><small>if Saraswati has 1 Cr shares: ${f(m.stock/A.price,2)} Vardhan shares per Saraswati share</small></div><div class="kpi"><div class="eyebrow">Promoter after</div><div class="v">${f(m.promoter,1)}%</div><small>from ${A.promoter}%</small></div><div class="kpi"><div class="eyebrow">Cash used</div><div class="v">${cr(m.cash)}</div><small>of ${cr(A.cash)} on hand</small></div>`;
     document.getElementById("mixMaths").innerHTML=`Equity = ${f(ev,0)} − ${T.netDebt} = <b>${cr(m.equity)}</b>; cash ${cr(m.cash)}, shares ${cr(m.stock)}\nNew shares = ${f(m.stock,0)} ÷ ₹${A.price} = <b>${f(m.newShares,2)} Cr</b>\nInterest forgone = ${f(m.cash,0)} × ${A.cashYield}% × (1−${A.tax}%) = ${cr(m.lostInterest)}\nEPS = (${A.pat} + ${f(ENGINE.targetPat(adj),0)} − ${f(m.lostInterest,0)}) ÷ ${f(A.shares+m.newShares,2)} = <b>₹${f(m.eps,1)}</b>`;
     gate();
   }
@@ -957,7 +957,7 @@ function initInstructor(){
 function showDash(teams){
   const main=document.getElementById("main"), aside=document.getElementById("aside");
   const rows=teams.map(s=>{ const o=s.r3&&s.r3.locked&&s.r3.accepted!==false?ENGINE.outcome(s.r3):null; const sr=s.r3?ENGINE.seller(s.r3):null; const docs=s.r2?DOCS.map(d=>s.r2.docs[d.id]?"●":"○").join(""):""; return `<tr><td><b>${esc(s.team||"—")}</b></td><td class="n">${s.r1?`${s.r1.acquire}/${s.r1.ret}/${s.r1.retain}`:""}</td><td class="n">${s.r1?s.r1.hurdle+"%":""}</td><td class="mono">${docs}</td><td class="n">${s.r2?s.r2.findings.filter(x=>x.text.trim()).length:""}</td><td class="n">${s.r2?f(T.ebitda+s.r2.adjustments.reduce((a,x)=>a+(+x.amt||0),0),0):""}</td><td class="n">${s.r2?cr(+s.r2.maxEV||0):""}</td><td class="n">${s.r3?cr(s.r3.ev)+(s.r3.earnout?"+"+s.r3.earnout:""):""}</td><td>${s.r3&&s.r3.locked?(s.r3.accepted===false?'<span class="pill bad">PE won</span>':'<span class="pill good">Deal</span>'):""}</td><td class="n">${o?f(o.roic,1)+"%":""}</td><td class="n" style="color:${o&&o.valueCreated<0?"var(--bad)":"var(--good)"}">${o?cr(o.valueCreated):""}</td><td class="n">${s.r4&&s.r4.locked?Object.values(s.r4.scores).reduce((a,b)=>a+b,0)/6:""}</td></tr>`; }).join("");
-  main.innerHTML=`<div class="card lead dash"><div class="eyebrow">Instructor dashboard</div><h1>${teams.length} team file${teams.length===1?"":"s"} loaded</h1><p class="sub">Docs column: ● opened ○ never opened, in the order customer · counsel · IP · financials.</p>
+  aside.style.display="none"; main.style.gridColumn="2 / -1"; main.innerHTML=`<div class="card lead dash"><div class="eyebrow">Instructor dashboard</div><h1>${teams.length} team file${teams.length===1?"":"s"} loaded</h1><p class="sub">Docs column: ● opened ○ never opened, in the order customer · counsel · IP · financials.</p>
 <div class="twrap"><table><tr><th>Team</th><th class="n">Acq/Ret/Retain</th><th class="n">Hurdle</th><th>Docs</th><th class="n">Findings</th><th class="n">Adj. EBITDA</th><th class="n">Max EV</th><th class="n">Deal EV</th><th>Result</th><th class="n">ROIC</th><th class="n">Value created</th><th class="n">Self-score</th></tr>${rows}</table></div>
 <h3>Gap traces</h3>${teams.map(s=>s.r4&&s.r4.gaps.some(g=>g.text)?`<p><b>${esc(s.team)}</b>: ${s.r4.gaps.filter(g=>g.text).map(g=>esc(g.text)+" <span class='pill lock'>"+esc(g.src||"?")+"</span>").join(" · ")}</p>`:"").join("")}</div>`;
   aside.innerHTML=`<div class="note"><div class="eyebrow">Reading the room</div><h4>What to look for</h4><p>Teams that never opened the financials (○ in position 4) and still set a high maximum. Teams whose hurdle was below 14%. Teams with earn-outs on reported EBITDA and low cash conversion. The team that walked away — ask whether they would have won.</p></div>`;
@@ -972,7 +972,7 @@ const GLIDX=[]; GL.forEach((g,i)=>g.keys.forEach(k=>GLIDX.push({k,i}))); GLIDX.s
 const RX=new RegExp("(?<![\\w-])("+GLIDX.map(x=>x.k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(s|es)?(?![\\w-])","gi");
 function glossify(root){
   const seen=new Set();
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.closest("input,textarea,select,option,script,style,.term,.maths,th,summary,.kpi,.eyebrow,h1,h2,h3,h4,.stamp,.pill,.rangeval,.total,.tabs,.dochead,.stars,svg,.mono")) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; }});
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.closest("input,textarea,select,option,script,style,.term,.maths,th,summary,.kpi,.eyebrow,h1,h2,h3,h4,.stamp,.pill,.rangeval,.total,.tabs,.dochead,.stars,svg,.mono,.why,.hint")) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; }});
   const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(n=>{ const txt=n.nodeValue; RX.lastIndex=0; if(!RX.test(txt)) return; RX.lastIndex=0; const frag=document.createDocumentFragment(); let last=0,m;
     while((m=RX.exec(txt))){ const hit=GLIDX.find(x=>x.k.toLowerCase()===m[1].toLowerCase()); if(!hit) continue; frag.appendChild(document.createTextNode(txt.slice(last,m.index))); const sp=document.createElement("span"); sp.className="term"+(seen.has(hit.i)?"":" first"); seen.add(hit.i); sp.textContent=m[0]; sp.dataset.g=hit.i; sp.tabIndex=0; frag.appendChild(sp); last=m.index+m[0].length; }
