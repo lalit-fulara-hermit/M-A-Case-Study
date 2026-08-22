@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Saraswati</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F5F6F2; --surface:#FFFFFF; --surface2:#ECEFE9; --ink:#1B222C; --ink2:#4B5560; --ink3:#7B8590;
+  --line:#D6DAD3; --accent:#0F6B70; --accent-ink:#FFFFFF; --accent-soft:#DDEEEE;
+  --lock:#9A6B1C; --lock-soft:#F4E8D2; --bad:#B0403A; --bad-soft:#F6E0DE; --good:#2F7A57; --good-soft:#DDEFE4;
+  --term:#0F6B70; --shadow:0 6px 24px rgba(27,34,44,.08);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141920; --surface:#1C232C; --surface2:#232C36; --ink:#E4E8EA; --ink2:#AEB7BF; --ink3:#7F8991;
+  --line:#2F3944; --accent:#3FA9AD; --accent-ink:#0E1417; --accent-soft:#1C3537;
+  --lock:#D6A54B; --lock-soft:#3A2E18; --bad:#E07A72; --bad-soft:#3D2321; --good:#63B88F; --good-soft:#1E3A2C;
+  --term:#3FA9AD; --shadow:0 6px 24px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  --bg:#141920; --surface:#1C232C; --surface2:#232C36; --ink:#E4E8EA; --ink2:#AEB7BF; --ink3:#7F8991;
+  --line:#2F3944; --accent:#3FA9AD; --accent-ink:#0E1417; --accent-soft:#1C3537;
+  --lock:#D6A54B; --lock-soft:#3A2E18; --bad:#E07A72; --bad-soft:#3D2321; --good:#63B88F; --good-soft:#1E3A2C;
+  --term:#3FA9AD; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:2rem;font-weight:600}
+h2{font-size:1.45rem;font-weight:600;margin-top:2rem;margin-bottom:.6rem}
+h3{font-size:1.1rem;font-weight:600;margin-top:1.4rem;margin-bottom:.4rem}
+p{margin:0 0 .9rem}
+.num,td.n,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.6rem 1.25rem}
+.top .brand{font-family:Fraunces,serif;font-weight:700;font-size:1.1rem}
+.top .brand small{font-family:"IBM Plex Sans";font-weight:500;color:var(--ink3);font-size:.78rem;margin-left:.5rem}
+.top .spacer{flex:1}
+.top input{font:inherit;padding:.35rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:180px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:.4rem .8rem;border-radius:4px;font-size:.88rem;font-weight:500}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.savestate{font-size:.78rem;color:var(--ink3)}
+
+/* layout */
+.shell{display:grid;grid-template-columns:230px minmax(0,720px) 300px;gap:2rem;max-width:1340px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+@media (max-width:1100px){.shell{grid-template-columns:200px minmax(0,1fr)}.aside{grid-column:2}}
+@media (max-width:760px){.shell{grid-template-columns:1fr}.rail{position:static}.aside{grid-column:1}}
+.rail{position:sticky;top:64px;align-self:start}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.2rem}
+.rail li{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .6rem;border-radius:4px;font-size:.88rem;color:var(--ink2);cursor:pointer;border-left:3px solid transparent}
+.rail li .st{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:.7rem;flex:none;font-family:"IBM Plex Mono"}
+.rail li.current{background:var(--surface);border-left-color:var(--accent);color:var(--ink);font-weight:500}
+.rail li.current .st{border-color:var(--accent);color:var(--accent)}
+.rail li.locked .st{background:var(--lock);border-color:var(--lock);color:#fff}
+.rail li.future{opacity:.55}
+.rail li small{display:block;font-weight:400;color:var(--ink3);font-size:.76rem}
+.rail .legend{margin-top:1.2rem;font-size:.76rem;color:var(--ink3);line-height:1.6}
+
+main{min-width:0}
+.aside{align-self:start;position:sticky;top:64px;display:flex;flex-direction:column;gap:1rem}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1rem 1.1rem;box-shadow:var(--shadow)}
+.note h4{margin:0 0 .5rem;font-family:Fraunces,serif;font-size:1.02rem;font-weight:600}
+.note p{font-size:.9rem;margin-bottom:.6rem}
+.note .eyebrow{margin-bottom:.35rem}
+details{border-top:1px dashed var(--line);margin-top:.6rem;padding-top:.5rem}
+summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--accent);list-style:none}
+summary::before{content:"+ ";font-family:"IBM Plex Mono"}
+details[open] summary::before{content:"− "}
+.maths{font-family:"IBM Plex Mono";font-size:.8rem;line-height:1.7;color:var(--ink2);margin:.5rem 0 0;white-space:pre-wrap}
+.maths b{color:var(--ink)}
+
+/* content */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1.5rem 1.75rem;margin-bottom:1.5rem}
+.card.lead h1{margin-bottom:.4rem}
+.card .sub{color:var(--ink2);font-size:1.05rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:.6rem 0 1rem}
+th,td{padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+td.n,th.n{text-align:right}
+.twrap{overflow-x:auto}
+blockquote{margin:.8rem 0 1rem;padding:.6rem 1rem;border-left:3px solid var(--accent);background:var(--surface2);font-style:italic;color:var(--ink2)}
+.pill{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:.15rem .5rem;border-radius:3px}
+.pill.lock{background:var(--lock-soft);color:var(--lock)}
+.pill.open{background:var(--accent-soft);color:var(--accent)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+
+/* glossary terms */
+.term{color:var(--term);text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:help;border-radius:2px}
+.term.first{font-weight:500}
+#tip{position:fixed;z-index:50;max-width:320px;background:var(--ink);color:var(--bg);padding:.7rem .85rem;border-radius:6px;font-size:.83rem;line-height:1.45;box-shadow:var(--shadow);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.show{opacity:1}
+#tip b{display:block;font-family:Fraunces,serif;font-size:.95rem;margin-bottom:.2rem}
+#tip .why{margin-top:.4rem;opacity:.8}
+#tip .why::before{content:"In this deal: ";font-weight:600;opacity:1}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+
+/* decision panel */
+.decision{border:1px solid var(--accent);border-radius:6px;background:var(--surface);padding:1.5rem 1.75rem;margin:1.5rem 0}
+.decision .head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.decision h2{margin:0}
+.alloc{display:grid;grid-template-columns:1fr;gap:.8rem}
+.alloc .row{display:grid;grid-template-columns:150px 1fr 110px;gap:.8rem;align-items:center}
+.alloc label{font-weight:500;font-size:.92rem}
+.alloc label small{display:block;font-weight:400;color:var(--ink3);font-size:.76rem}
+.alloc input[type=range]{width:100%;accent-color:var(--accent)}
+.alloc input[type=number],.decision input[type=number],.decision input[type=text]{font-family:"IBM Plex Mono";font-size:.92rem;padding:.35rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+textarea{font:inherit;font-size:.92rem;width:100%;min-height:72px;padding:.5rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);resize:vertical}
+.decision .q{margin-top:1.2rem}
+.decision .q label{display:block;font-weight:500;margin-bottom:.35rem}
+.decision .q label small{display:block;font-weight:400;color:var(--ink3)}
+.total{display:flex;justify-content:space-between;align-items:center;padding:.6rem .8rem;border-radius:4px;background:var(--surface2);font-size:.9rem;margin-top:.4rem}
+.total.bad{background:var(--bad-soft);color:var(--bad)}
+.total.good{background:var(--good-soft);color:var(--good)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem;margin:.8rem 0}
+.kpi{background:var(--surface2);border-radius:4px;padding:.6rem .75rem}
+.kpi .eyebrow{margin-bottom:.2rem}
+.kpi .v{font-family:"IBM Plex Mono";font-size:1.25rem;font-weight:500}
+.kpi .v.bad{color:var(--bad)}.kpi .v.good{color:var(--good)}
+.kpi small{display:block;color:var(--ink3);font-size:.74rem}
+.calc{background:var(--surface2);border-radius:6px;padding:1rem 1.2rem;margin-top:1rem}
+.calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem}
+.calc label{font-size:.8rem;font-weight:500;color:var(--ink2);display:block;margin-bottom:.25rem}
+.calc input{font-family:"IBM Plex Mono";width:100%;padding:.35rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+.locked .decision input,.locked .decision textarea{pointer-events:none;opacity:.7}
+.stamp{display:none;font-family:Fraunces,serif;color:var(--lock);border:2px solid var(--lock);border-radius:4px;padding:.2rem .6rem;font-weight:700;letter-spacing:.04em;transform:rotate(-3deg)}
+.locked .stamp{display:inline-block}
+.debrief{display:none;border-left:3px solid var(--lock);background:var(--lock-soft);padding:1rem 1.2rem;border-radius:0 6px 6px 0;margin-top:1.2rem}
+.locked .debrief{display:block}
+.debrief h3{margin-top:0}
+.actions{display:flex;gap:.6rem;margin-top:1.4rem;flex-wrap:wrap;align-items:center}
+.hint{font-size:.82rem;color:var(--ink3)}
+.future-card{opacity:.75}
+.future-card ul{margin:.4rem 0 0 1.1rem;padding:0;font-size:.92rem;color:var(--ink2)}
+.intro-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem}
+.intro-grid div{background:var(--surface2);padding:.9rem 1rem;border-radius:6px;font-size:.9rem}
+.intro-grid b{display:block;font-family:Fraunces,serif;font-size:1rem;margin-bottom:.3rem}
+/* glossary panel */
+#gloss{position:fixed;right:0;top:0;height:100%;width:min(380px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:40;transform:translateX(100%);transition:transform .2s;padding:1rem 1.2rem;overflow:auto}
+#gloss.open{transform:none}
+#gloss input{width:100%;font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);margin:.6rem 0 1rem}
+#gloss dl{margin:0}#gloss dt{font-weight:600;margin-top:.8rem;color:var(--accent)}#gloss dd{margin:0;font-size:.88rem;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){#gloss{transition:none}}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.55rem 1rem;border-radius:4px;font-size:.88rem;opacity:0;transition:opacity .2s;z-index:60;pointer-events:none}
+.toast.show{opacity:1}
+
+/* ---- additions for full build ---- */
+.tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:.8rem 0 1rem}
+.tabs button{border:none;background:none;padding:.5rem .8rem;border-bottom:2px solid transparent;color:var(--ink2);font-size:.9rem;font-weight:500}
+.tabs button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tabs button .seen{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-left:.4rem;vertical-align:middle}
+.doc{background:var(--surface2);border-radius:6px;padding:1rem 1.2rem;font-size:.92rem}
+.doc .dochead{font-family:"IBM Plex Mono";font-size:.74rem;color:var(--ink3);margin-bottom:.5rem;letter-spacing:.04em}
+.doc table{background:var(--surface)}
+.findings{margin-top:1rem}
+.finding{display:grid;grid-template-columns:1fr 160px 36px;gap:.5rem;margin-bottom:.5rem;align-items:start}
+.finding input,.finding select,select{font:inherit;font-size:.9rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.finding button{border:1px solid var(--line);background:var(--surface);border-radius:4px;color:var(--bad);height:36px}
+.adj{display:grid;grid-template-columns:1fr 120px 36px;gap:.5rem;margin-bottom:.5rem}
+.adj input{font:inherit;font-size:.9rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.adj input[type=number]{font-family:"IBM Plex Mono"}
+.adj button{border:1px solid var(--line);background:var(--surface);border-radius:4px;color:var(--bad)}
+.field{margin-top:1rem}
+.field>label{display:block;font-weight:500;margin-bottom:.35rem;font-size:.95rem}
+.field>label small{display:block;font-weight:400;color:var(--ink3);font-size:.8rem}
+.field .inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.field input[type=number],.field input[type=text],.field select{font:inherit;font-size:.92rem;padding:.4rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);width:100%}
+.field input[type=number]{font-family:"IBM Plex Mono"}
+.field input[type=range]{width:100%;accent-color:var(--accent)}
+.rangeval{font-family:"IBM Plex Mono";font-size:.9rem;color:var(--ink2)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4rem}
+.checks label{display:flex;gap:.5rem;align-items:flex-start;font-size:.9rem;font-weight:400;padding:.4rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.checks input{margin-top:.25rem;accent-color:var(--accent)}
+.seller{border-left:3px solid var(--lock);background:var(--lock-soft);padding:.8rem 1rem;border-radius:0 6px 6px 0;margin-top:1rem;font-size:.9rem}
+.seller ul{margin:.4rem 0 0 1.1rem;padding:0}
+.meter{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;margin:.4rem 0}
+.meter i{display:block;height:100%;background:var(--accent)}
+.meter.bad i{background:var(--bad)}
+.compare{font-size:.86rem}
+.compare td.n{font-family:"IBM Plex Mono"}
+.bridge{width:100%;height:auto;margin:.5rem 0 1rem}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem}
+.scores .sc{background:var(--surface2);border-radius:4px;padding:.6rem .75rem}
+.scores .sc b{display:block;font-size:.85rem;margin-bottom:.3rem}
+.scores .sc small{display:block;color:var(--ink3);font-size:.76rem;margin-bottom:.4rem}
+.stars{display:flex;gap:.25rem}
+.stars button{width:30px;height:30px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink3);font-family:"IBM Plex Mono"}
+.stars button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.gap{display:grid;grid-template-columns:1fr 180px;gap:.5rem;margin-bottom:.6rem}
+.banner{background:var(--lock);color:#fff;padding:.4rem 1.25rem;font-size:.85rem;display:flex;gap:1rem;align-items:center}
+.banner .spacer{flex:1}
+.banner button{background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:4px;padding:.25rem .6rem;font-size:.8rem}
+.tnote{border:1px dashed var(--lock);border-radius:6px;padding:1rem 1.2rem;margin:1rem 0;background:var(--lock-soft);font-size:.9rem}
+.tnote h4{margin:0 0 .4rem;font-family:Fraunces,serif}
+.tnote ul{margin:.3rem 0 0 1.1rem;padding:0}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+@media (max-width:760px){.scen{grid-template-columns:1fr}}
+.scen .col{background:var(--surface2);border-radius:6px;padding:1rem 1.1rem}
+.scen .col h4{margin:0 0 .6rem;font-family:Fraunces,serif}
+.scenlist{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.scenlist button{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:.25rem .7rem;font-size:.82rem}
+.scenlist button.on{border-color:var(--accent);color:var(--accent)}
+.outcome-line{display:grid;grid-template-columns:170px 90px 90px 1fr;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.88rem;align-items:start}
+.outcome-line .n{font-family:"IBM Plex Mono";text-align:right}
+.outcome-line .n.bad{color:var(--bad)}.outcome-line .n.good{color:var(--good)}
+@media (max-width:600px){.outcome-line{grid-template-columns:1fr 70px 70px}.outcome-line .why{grid-column:1/-1;color:var(--ink3)}}
+.twist{border:2px solid var(--bad);border-radius:6px;padding:1rem 1.2rem;margin-top:1.2rem;background:var(--bad-soft)}
+.twist h3{margin-top:0;color:var(--bad)}
+.dash table{font-size:.82rem}
+.lockedbox{border:1px solid var(--line);border-radius:6px;padding:.8rem 1rem;background:var(--surface2);font-size:.88rem;margin-bottom:1rem}
+.lockedbox b{font-family:Fraunces,serif}
+
+</style>
+</head>
+<body>
+<div class="banner" id="banner" style="display:none"><b>Instructor mode</b><span>Teaching notes are shown under each round.</span><span class="spacer"></span><button id="unlockBtn">Unlock / re-gate all rounds</button><button id="dashBtn">Load team files → dashboard</button><input type="file" id="dashFiles" accept="application/json" multiple hidden><button id="exitInstr">Exit</button></div>
+<div class="top">
+  <div class="brand">Project Saraswati <small>M&amp;A decision case · ISB CFO Programme</small></div>
+  <div class="spacer"></div>
+  <input id="team" placeholder="Team name" aria-label="Team name">
+  <span class="savestate" id="savestate">Saved on this device</span>
+  <button class="btn" id="glossBtn">Glossary</button>
+  <button class="btn" id="exportBtn">Export</button>
+  <button class="btn" id="importBtn">Import</button>
+  <input type="file" id="importFile" accept="application/json" hidden>
+  <button class="btn danger" id="resetBtn">Reset</button>
+</div>
+<div class="shell">
+  <nav class="rail" aria-label="Rounds"><div class="eyebrow" style="margin:0 .6rem .5rem">The deal, in rounds</div><ol id="rail"></ol><div class="legend">Each round ends with a lock-in. Locked decisions cannot be changed — you live with them in the next round, as a CFO would.</div></nav>
+  <main id="main"></main>
+  <aside class="aside" id="aside"></aside>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="gloss" aria-label="Glossary"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Glossary</h3><button class="btn" id="glossClose">Close</button></div><input id="glossSearch" placeholder="Search a term"><dl id="glossList"></dl></div>
+<div class="toast" id="toast"></div>
+<script>
+/* =========================================================
+   CASE CONTENT — edit this file to change the case
+   ========================================================= */
+const CASE = {
+  acquirer: { name:"Vardhan Specialty Chemicals", revenue:3000, ebitda:450, pat:270, shares:10, price:730, cash:1000, promoter:52, cashYield:6.5, wacc:11, tax:25 },
+  target:   { name:"Saraswati Agro-Actives", revenue:500, ebitda:60, adjEbitda:45, nonRecurring:15, da:20, interest:9, pat:23, netDebt:100, growth:18, employees:900, askEV:800, synergies:15, exportShare:0.40, litigationClaim:50, litigationLikely:30 },
+  finance:  { loanRate:9.0, ecbRate:6.0, hedgeCost:3.5, covenant:2.5, exitMultiple:12, peOffer:720 },
+  fairMultiple: 12,
+};
+const A = CASE.acquirer, T = CASE.target, FIN = CASE.finance;
+A.mcap = A.shares*A.price; A.ev = A.mcap - A.cash; A.multiple = A.ev/A.ebitda; A.eps = A.pat/A.shares;
+
+/* ---------- Data room documents (Round 2) ---------- */
+const DOCS = [
+ { id:"cust", title:"Customer schedule", head:"SARASWATI AGRO-ACTIVES · SALES LEDGER EXTRACT · FY26", body:`
+<table><tr><th>Customer</th><th>Country</th><th class="n">FY26 revenue (₹ Cr)</th><th class="n">% of total</th><th>Contract status</th></tr>
+<tr><td>AgriNova Global BV</td><td>Netherlands</td><td class="n">150</td><td class="n">30%</td><td>3-year supply agreement; expires May 2027; clause 14.2 allows termination on change of control</td></tr>
+<tr><td>Bharat Crop Sciences</td><td>India</td><td class="n">55</td><td class="n">11%</td><td>Annual purchase order</td></tr>
+<tr><td>Krishak Agrochem</td><td>India</td><td class="n">40</td><td class="n">8%</td><td>Annual purchase order</td></tr>
+<tr><td>Seven customers, each 3–6%</td><td>India / Brazil / Vietnam</td><td class="n">155</td><td class="n">31%</td><td>Spot / annual PO</td></tr>
+<tr><td>Tail (60+ customers)</td><td>Various</td><td class="n">100</td><td class="n">20%</td><td>Spot</td></tr></table>
+<p style="font-size:.8rem;color:var(--ink3)">Prepared by: Accounts. Export invoicing in USD for AgriNova and Brazil/Vietnam accounts (approx. 40% of revenue).</p>` },
+ { id:"legal", title:"Counsel's letter", head:"M/S DESAI & RAMACHANDRAN, ADVOCATES · TO THE BOARD OF SARASWATI AGRO-ACTIVES · PRIVILEGED", body:`
+<p><em>“…Further to our discussion, we confirm the status of the matter before the National Green Tribunal (Western Zone). The Maharashtra Pollution Control Board has alleged discharge of effluent exceeding consented limits from the Lote Parshuram unit during FY23–FY24 and has sought remediation costs and compensation. The Board's claim, including remediation, is quantified at ₹50 Cr.</em></p>
+<p><em>Management's position is that the discharge was within limits for most of the period; we assess the likelihood of some liability as “more likely than not”, with a reasonable settlement range of ₹20–35 Cr. The Company has provided ₹5 Cr in its FY26 accounts.</em></p>
+<p><em>Interim directions of the Tribunal require a fresh consent-to-operate for the unit before any expansion of capacity. The next hearing is listed for October 2026…”</em></p>` },
+ { id:"ip", title:"IP register", head:"INTELLECTUAL PROPERTY REGISTER · EXTRACT · AS AT 30 JUNE 2026", body:`
+<table><tr><th>Asset</th><th>Type</th><th>Status</th><th>Registered owner</th><th>Remarks</th></tr>
+<tr><td>SAR-Process-7 (low-waste route for flagship active)</td><td>Process patent</td><td>Application filed Nov 2024; examination pending</td><td>Saraswati Agro-Actives Pvt Ltd (applicant)</td><td>Named inventor: Dr. A. Kulkarni (consultant, 2022–24). Invention assignment agreement: not on file.</td></tr>
+<tr><td>“Saraswati” word mark</td><td>Trademark</td><td>Registered</td><td>Mr. V. Deshpande (personal name)</td><td>Licensed to company verbally; no written licence.</td></tr>
+<tr><td>Formulation know-how</td><td>Trade secret</td><td>n/a</td><td>Company</td><td>Documented in SOPs; held by 4 key chemists; no non-compete agreements.</td></tr></table>` },
+ { id:"fin", title:"P&L and cash flow", head:"SARASWATI AGRO-ACTIVES · FINANCIAL SUMMARY FY24–FY26 · ₹ CRORE · AUDITED", body:`
+<table><tr><th></th><th class="n">FY24</th><th class="n">FY25</th><th class="n">FY26</th></tr>
+<tr><td>Revenue</td><td class="n">360</td><td class="n">425</td><td class="n">500</td></tr>
+<tr><td>Other operating income (see note 7)</td><td class="n">2</td><td class="n">3</td><td class="n">15</td></tr>
+<tr><td>EBITDA (reported)</td><td class="n">38</td><td class="n">48</td><td class="n">60</td></tr>
+<tr><td>EBITDA margin (reported)</td><td class="n">10.6%</td><td class="n">11.3%</td><td class="n">12.0%</td></tr>
+<tr><td>Cash flow from operations (after tax)</td><td class="n">24</td><td class="n">22</td><td class="n">28</td></tr>
+<tr><td>Receivable days</td><td class="n">70</td><td class="n">82</td><td class="n">95</td></tr>
+<tr><td>Inventory days</td><td class="n">60</td><td class="n">68</td><td class="n">80</td></tr>
+<tr><td>Capex</td><td class="n">18</td><td class="n">30</td><td class="n">35</td></tr>
+<tr><td>Net debt (year end)</td><td class="n">55</td><td class="n">80</td><td class="n">100</td></tr></table>
+<p><b>Note 7 to the FY26 accounts:</b> <em>“Other operating income includes ₹12 Cr received under a one-time government export-incentive settlement for the period FY21–FY25 and ₹3 Cr insurance recovery for the FY25 warehouse fire.”</em></p>` },
+];
+/* answer key for findings */
+const FINDINGS_KEY = [
+ { doc:"fin", title:"₹15 Cr of the ₹60 Cr EBITDA is non-recurring", change:"value", note:"Adjusted EBITDA is 45; the margin is 9%, not 12%. Part of the growth story is an incentive story." },
+ { doc:"cust", title:"One customer is 30% of revenue and can terminate on change of control", change:"terms", note:"Consent from AgriNova must be a condition precedent, not a founder's phone call. Run a price-haircut scenario." },
+ { doc:"legal", title:"NGT claim of ₹50 Cr, ₹5 Cr provided, counsel expects ₹20–35 Cr; expansion blocked until fresh consent", change:"value", note:"Treat ₹25–30 Cr as debt-like. Escrow at least ₹35 Cr. The growth case needs capex that cannot currently happen." },
+ { doc:"ip", title:"Key patent has no inventor assignment; the brand is owned personally by the founder; chemists have no non-competes", change:"terms", note:"Patent assignment and trademark transfer as conditions precedent. Inventor has leverage. Retention packages needed." },
+ { doc:"fin", title:"Cash conversion is 47% of EBITDA and falling; receivable and inventory days rising", change:"value", note:"EBITDA overstates cash. Growth consumes working capital; a ₹100 Cr-debt business cannot self-fund 18% growth." },
+];
+
+/* ---------- Seller's position (Round 3) ---------- */
+const SELLER = [
+ ["Price","“₹800 Cr was the banker's number, and I think it is fair. The business grew 18% a year. I will not go below ₹750.”"],
+ ["Competing offer","“A PE fund has offered ₹720 Cr all in cash, with no earn-out and close in 60 days. They will not ask me to stay.”"],
+ ["Non-recurring income","“The export incentive was owed to us for years; it is real money. If you want to carve it out, then pay me for the growth instead.”"],
+ ["AgriNova contract","“I have known their purchasing head for 15 years. The change-of-control clause has never been used. I will make a call.”"],
+ ["NGT litigation","“This is harassment by the Board. We will win. If you insist, I can accept an indemnity but not a large escrow — I need the money for my family.”"],
+ ["Patent / trademark","“Dr. Kulkarni is a friend; he will sign whatever is needed. The brand name is mine, but of course I will give it to the company.”"],
+ ["People","“My 900 people are my family. I want a written commitment of no retrenchment for three years, and I want to remain Chairman Emeritus.”"],
+ ["Consideration","“I will take some Vardhan shares if the price is right, but I do not want to be a small shareholder in someone else's company for long.”"],
+];
+
+/* ---------- Teaching notes (instructor mode) ---------- */
+const TEACH = {
+ r1:`<h4>Round 1 — model answer</h4><ul>
+<li>Vardhan trades at 14.0x EBITDA. A buyback is an acquisition of its own cash flows at 14x with no diligence or integration risk. That is the hurdle: any acquisition must be bought below 14x on normalised EBITDA after paying for synergies, or it is dilutive by construction.</li>
+<li>Cash yields 6.5% pre-tax (≈4.9% post-tax) against 11% WACC: holding it costs ~6% a year. But a fortress balance sheet has option value in a cyclical business; expect good teams to retain ₹200–300 Cr deliberately.</li>
+<li>Signalling: a large buyback says “no growth ideas” and pushes promoter holding above 55%; a large acquisition invites the empire-building discount. Promoter and minority interests diverge — the CFO must make that visible.</li></ul>`,
+ r2:`<h4>Round 2 — the five findings and model numbers</h4><ul>
+<li>Adjusted EBITDA 45 (strip ₹12 Cr incentive + ₹3 Cr insurance). Stand-alone at 12x = ₹540 Cr. Synergies ₹15 Cr × 12x = ₹180 Cr, pay for at most half (₹90 Cr). Less debt-like litigation ≈ ₹25 Cr. Defensible maximum ≈ ₹600–650 Cr; aggressive ceiling ₹700 Cr.</li>
+<li>At ₹800 Cr the buyer pays 17.8x adjusted EBITDA and gifts the seller 100% of synergies plus ₹80 Cr of goodwill.</li>
+<li>Exchange ratio: equity 700 ÷ ₹730 = 0.96 Cr new shares; promoter 52% → 47.4%. EPS all-cash ₹24.8, all-stock ₹25.7, both below ₹27.0. On reported EBITDA the dilution looks smaller — the one-off hides it.</li>
+<li>Watch the document log: teams that never opened the P&L usually overpay.</li></ul>`,
+ r3:`<h4>Round 3 — a good term sheet and the second-order effects</h4><ul>
+<li>Headline ₹650–700 with up to ₹50 Cr earn-out bridging to the seller's 750. Earn-out on cash-converted EBITDA or named-customer revenue, never on reported EBITDA.</li>
+<li>Escrow ₹35–50 Cr for 3 years tied to the NGT outcome; uncapped environmental indemnity. A cap without escrow is worth little from a 64-year-old individual.</li>
+<li>CPs: AgriNova written consent, patent assignment executed, trademark transferred, fresh consent-to-operate, key-person agreements for CEO and four chemists. The PE fund's 60-day close is the pressure.</li>
+<li>People: 12–18 months no forced retrenchment at plant level, never three years. Founder: 12-month advisory, no title. “Chairman Emeritus” creates dual reporting and the CEO leaves.</li>
+<li>Funding: ₹300–400 Cr cash plus INR loan, or partial ECB fully hedged; retain ≥ ₹300 Cr. Unhedged ECB against 40% USD revenue is a stock/flow mismatch, not a hedge.</li>
+<li>The seller-acceptance meter is a model, not a verdict. Use it to show that “protection is free” is false: every clause costs price or goodwill.</li></ul>`,
+ r4:`<h4>Round 4 — tracing gaps to decisions</h4><ul>
+<li>Revenue and margin gap → Round 2: concentration was known; no haircut scenario; consent left to a phone call.</li>
+<li>Synergy gap → Round 3: the no-retrenchment promise and the founder's title.</li>
+<li>Cash-conversion gap → Round 3: an EBITDA earn-out in a working-capital-intensive business.</li>
+<li>People gap → Rounds 2–3: no non-competes found, no retention package priced.</li>
+<li>FX gap → Round 3: the loan is a ₹-stock liability that moves fully with the rupee; exports are an annual flow with only a margin benefit.</li>
+<li>Share-price gap → Round 1: no hurdle was ever articulated, so the market applied its own.</li></ul>`,
+ sandbox:`<h4>Sandbox — what to look for</h4><ul>
+<li>Ask teams to find the single lever that moves value created the most. It is usually the earn-out metric or the retrenchment promise, not the rupee.</li>
+<li>Compare the locked path with the “defensible deal” preset: same target, same shock, different structure.</li>
+<li>The team that walked away: would they have won against the PE fund? Often not — and that is a legitimate outcome.</li></ul>`,
+};
+
+/* ---------- Glossary: hover-to-see-meaning ---------- */
+const GLOSSARY = [
+ ["EBITDA","Earnings before interest, tax, depreciation and amortisation — a rough proxy for operating cash profit before financing and accounting choices.","Saraswati reports ₹60 Cr, but ₹15 Cr of it is one-off; the repeatable number is ₹45 Cr."],
+ ["enterprise value|EV","The value of the whole business to all its funders — equity plus net debt. It is what you pay for the operations, before deciding who gets what.","The banker's ₹800 Cr is enterprise value; the cheque to the seller is EV minus net debt of ₹100 Cr."],
+ ["equity value","What the shareholders receive: enterprise value minus net debt.","At EV ₹800 Cr, equity value = ₹700 Cr."],
+ ["net debt","Borrowings minus cash. Careful buyers add debt-like items: unpaid claims, deferred payments, under-provided liabilities.","₹100 Cr reported; the litigation claim could push it higher."],
+ ["debt-like items|debt-like","Obligations that are not loans but will consume cash like loans — litigation, deferred payments, unfunded liabilities. Deducted from enterprise value to reach equity value.","The ₹20–35 Cr likely litigation settlement."],
+ ["EBITDA multiple|multiple","Enterprise value divided by EBITDA — the price paid per rupee of operating profit. The quickest way to see if a price is rich.","Vardhan trades at 14x. Buying anything above 14x on repeatable EBITDA dilutes Vardhan's owners."],
+ ["exit multiple","The multiple at which the business is assumed to be valued at a future date — used to estimate the value of what you will own after the deal.","12x is used for value created in Round 4."],
+ ["buyback|share buyback","The company repurchases its own shares, returning cash and raising each remaining share's slice of earnings.","A buyback at ₹730 buys Vardhan's own cash flows at 14x with no integration risk — the natural yardstick for any acquisition."],
+ ["hurdle rate|hurdle return|hurdle","The minimum return a use of capital must earn to be worth doing — usually the cost of capital plus a margin for risk.","A CFO who sets the hurdle before the target has a name is far harder to talk into overpaying."],
+ ["WACC|cost of capital","Weighted average cost of capital — the blended return the company's debt and equity investors expect. Capital earning less destroys value.","Vardhan's WACC is 11%. Cash earning 6.5% pre-tax loses about 6% a year against it."],
+ ["EPS","Earnings per share — profit after tax divided by shares outstanding. Markets watch whether a deal raises (accretes) or lowers (dilutes) it.","Both cash and share funding dilute Vardhan's EPS at ₹800 Cr."],
+ ["accretive|accretion|dilutive|dilution|dilutes","A deal is accretive if EPS rises after it and dilutive if it falls. Dilution can be worth accepting for strategic reasons — but it must be a conscious choice.","Any price above 14x repeatable EBITDA is dilutive by construction."],
+ ["ROIC|return on invested capital","After-tax operating profit divided by the capital invested. The cleanest test of whether an acquisition created value: ROIC must exceed WACC.","The deal plan promised 11%; Round 4 shows what was delivered."],
+ ["promoter|promoter holding","In India, the founding or controlling shareholder group. Their stake determines control and is watched by regulators and the market.","The family holds 52%. Paying in shares lowers that; a buyback raises it."],
+ ["capital allocation","Deciding where the company's money goes: reinvest, return to shareholders, acquire, or hold. The CFO's most consequential recurring decision.","₹1,000 Cr of excess cash sits on the balance sheet."],
+ ["excess cash|surplus cash","Cash beyond what operations and prudent reserves need. It earns little and signals that the company lacks ideas — or discipline.","₹1,000 Cr earning 6.5% pre-tax."],
+ ["inorganic growth","Growth by buying businesses rather than building them. Faster, but you pay for someone else's work and inherit their problems.","The promoter family wants to enter agrochemical actives by acquisition."],
+ ["organic growth","Growth built internally — capacity, products, people. Slower, cheaper, fully controlled.","Vardhan could build an actives plant in 3–4 years, but without customers or know-how."],
+ ["active ingredient|actives|agrochemical actives","The chemically active molecule in a pesticide or herbicide. Higher margin and stickier customers than commodity intermediates, and more regulated.","Saraswati's business."],
+ ["intermediates","Chemicals made to be turned into something else. Often commodity-priced and exposed to Chinese capacity.","Vardhan's core business, now slowing."],
+ ["proprietary opportunity|proprietary","A deal brought to one buyer privately, without an auction. Less competition, but less price discovery too.","The banker says it is proprietary — and also mentions a PE fund."],
+ ["private equity|PE fund","Investment funds that buy companies to sell them in 4–7 years, usually paying cash and moving fast.","A PE fund at ₹720 Cr all-cash is the seller's leverage."],
+ ["signalling|signal","What a decision tells the market about management's beliefs, regardless of the decision's own economics.","A big buyback says 'no growth ideas'; a big acquisition says 'empire building' unless the thesis is crisp."],
+ ["synergies|synergy","Extra profit the combined company can earn that neither could alone — cost savings or revenue gains. Routinely overestimated and slow to arrive.","₹15 Cr a year of cost synergies is the team's belief; revenue synergies are unquantified."],
+ ["due diligence|diligence","The structured investigation of a target before buying: commercial, financial, legal, tax, people. Its purpose is to reduce uncertainty, not to find reasons to say no.","Round 2."],
+ ["data room","The controlled set of documents a seller makes available to a buyer under confidentiality. What is missing from it is often as telling as what is in it.","Four documents in Round 2; there is no tax file and no HR file."],
+ ["fortress balance sheet","No debt and ample cash — maximum resilience, minimum return on that capital.","The Chairman's phrase for Vardhan today."],
+ ["mid-cap","A listed company of medium market value — large enough for institutions, small enough that one deal moves the share price.","Vardhan's market capitalisation is ₹7,300 Cr."],
+ ["market capitalisation|market cap","Share price multiplied by shares outstanding — the market's valuation of the equity.","₹730 × 10 Cr shares = ₹7,300 Cr."],
+ ["independent directors","Board members with no executive role or promoter link; their job includes protecting minority shareholders.","Two of them favour a buyback."],
+ ["minority shareholders|minority","Shareholders other than the controlling group. Their interests and the promoter's can diverge on dilution, dividends and deals.","The CFO's job is to make that divergence visible."],
+ ["option value","The worth of keeping a choice open. Cash lets you act when others can't — valuable in a cyclical industry, invisible in a spreadsheet.","An argument for retaining ₹200–300 Cr deliberately."],
+ ["cyclical","A business whose profits rise and fall with the economic or industry cycle.","Commodity intermediates are cyclical; Chinese capacity has come back."],
+ ["condition precedent|conditions precedent|CP|CPs","Things that must happen before a deal closes — approvals, consents, signed agreements. A buyer's way of turning a promise into a requirement.","AgriNova consent, patent assignment, trademark transfer, consent-to-operate."],
+ ["earn-out","Part of the price paid later, only if the business hits agreed targets. Shifts risk to the seller — and gives the seller reasons to manage the target metric.","Bridging the seller's ₹750 and your maximum."],
+ ["escrow","Money held by a third party and released only when a condition is met — a buyer's protection against known risks.","Sized against the ₹20–35 Cr likely settlement."],
+ ["indemnity","The seller's promise to compensate the buyer for specified losses that arise after closing from pre-closing causes. Worth only as much as the seller's ability and willingness to pay.","An uncapped environmental indemnity from a 64-year-old individual needs an escrow behind it."],
+ ["exchange ratio|swap ratio","In a share deal, how many acquirer shares each target share receives — it fixes the ownership split between the two sets of shareholders.","Equity ₹700 Cr ÷ ₹730 per Vardhan share ≈ 0.96 Cr new shares."],
+ ["run-rate","The annualised level of a number once an initiative is fully in effect, as opposed to what has been achieved so far.","'₹15 Cr run-rate synergies within two years' means little in year one."],
+ ["non-recurring|one-off","Income or cost that will not repeat. Must be stripped out before valuing a business on its earnings.","₹15 Cr of Saraswati's FY26 EBITDA."],
+ ["normalised|normalise|normalised earnings","Earnings adjusted to remove one-offs, owner's perks and accounting quirks, so they represent what the business repeatably earns.","Reported ₹60 Cr → normalised ₹45 Cr."],
+ ["change of control|change-of-control","A clause letting a counterparty exit or renegotiate a contract if the company's ownership changes. Common in customer, supplier and loan agreements.","AgriNova's clause 14.2 covers 30% of revenue."],
+ ["customer concentration|concentration","Dependence on a few customers. It raises the value of each relationship and the damage when one is lost or renegotiates.","One customer is 30% of revenue."],
+ ["cash conversion","Operating cash flow as a share of EBITDA. Shows how much of the reported profit actually turns into cash.","47% for Saraswati, and falling."],
+ ["working capital|working-capital","Cash tied up in receivables and inventory less payables. Growth in a working-capital-intensive business consumes cash even when it is profitable.","Receivable days 95 and rising."],
+ ["receivable days","How many days of sales are outstanding as unpaid invoices. Rising days mean customers are paying slower — or sales are being booked early.","70 → 95 in two years."],
+ ["contingent liability|contingent liabilities","A possible obligation that depends on a future event, such as a court ruling. Often under-provided in the accounts.","₹50 Cr claimed, ₹5 Cr provided."],
+ ["consent-to-operate|consent to operate","The pollution-control permit a plant needs to run or expand. Without it, capacity cannot be added.","Required before any expansion at the Lote Parshuram unit."],
+ ["invention assignment|assignment","The legal transfer of an inventor's rights in a patent to the company. Without it, the company may not own what it thinks it owns.","Not on file for the key process patent."],
+ ["non-compete|non-competes","An agreement preventing a person from joining or starting a competitor for a period. Protects know-how that lives in people.","None for the four chemists."],
+ ["key-person|key person|retention package|retention","Agreements or payments to keep critical people through and after a deal.","CEO and four chemists."],
+ ["covenant|covenants","A promise in a loan agreement — commonly a maximum leverage ratio. Breaching it gives the lender rights, and it constrains what management can do.","Net debt / EBITDA ≤ 2.5x on the INR loan."],
+ ["net debt / EBITDA|leverage ratio|leverage","Borrowings net of cash divided by EBITDA — the standard measure of how many years of profit it would take to repay debt.","Covenant at 2.5x; headroom decides whether integration capex is possible."],
+ ["external commercial borrowing|ECB","A loan raised from outside India in foreign currency, under RBI rules. Cheaper headline rate; the liability moves with the rupee.","6% in USD versus 9% in rupees — until the rupee falls."],
+ ["natural hedge","An offset that arises from the business itself — for example, dollar revenue against a dollar loan. Real only when the amounts and timing actually match.","Exports are an annual flow of ₹200 Cr; the loan is a one-time ₹350 Cr stock. They do not match."],
+ ["hedge|hedging|hedged","Using a financial contract to fix or limit exposure to a price, rate or currency move. It costs money and removes both loss and gain.","Fully hedging the ECB costs about 3.5% a year."],
+ ["term sheet","A short document recording the main terms of a deal before full agreements are drafted. Every line is a risk allocation.","Round 3."],
+ ["headline price|headline","The price announced, before adjustments, deferrals and protections. What the seller quotes; rarely what the buyer pays.","₹750 Cr."],
+ ["walk-away price|walk away","The price above which the buyer will not go, fixed before negotiation starts. Without it, the negotiation sets the price for you.","Your Round 2 maximum."],
+ ["integration","The work of combining two businesses after closing: systems, people, processes, customers. Where most synergies are won or lost.","Round 4."],
+ ["synergy leakage|leakage","Synergies that were planned but never delivered because of commitments made, people lost or systems not combined.","₹15 Cr planned, ₹6 Cr delivered in the base outcome."],
+ ["value bridge","A chart walking from the price paid to the value created, showing each gain and each leak.","Sandbox."],
+ ["stand-alone value","What the business is worth on its own, to any owner, before synergies.","45 × 12x = ₹540 Cr."],
+ ["margin of safety","The gap between what you pay and what you believe something is worth — your protection against being wrong.","Paying ₹750 Cr for a ₹600–650 Cr business leaves none."],
+ ["goodwill","The amount paid above the fair value of identifiable net assets — in effect, the price of expectations. Must be tested for impairment every year.","Overpaying becomes a write-down later."],
+ ["deal thesis","The one-paragraph statement of why this acquisition creates value, and what must be true for it to do so. Everything in diligence tests it.","Enter actives faster than building; ₹15 Cr synergies; distribution cross-sell."],
+ ["takeover","Acquisition of control of a listed company, often against the incumbent's wishes. In India governed by SEBI's Takeover Code.","A weakened, diluted Vardhan could itself become a target."],
+ ["creeping acquisition","A promoter increasing its stake gradually within annual limits set by the Takeover Code without triggering an open offer.","A large buyback raises promoter holding and can touch those limits."],
+];
+/* =========================================================
+   DEAL ENGINE — every number on screen comes from here
+   ========================================================= */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ENGINE = {
+  multiple(ev, ebitda){ return ev/ebitda; },
+  targetPat(ebitda){ return Math.max(0,(ebitda - T.da - T.interest))*(1-A.tax/100); },
+  cashDrag(){ return A.wacc - A.cashYield*(1-A.tax/100); },
+  buyback(amount){ const retired=amount/A.price; const lost=amount*(A.cashYield/100)*(1-A.tax/100); return { retired, eps:(A.pat-lost)/(A.shares-retired), promoter:A.promoter*A.shares/(A.shares-retired) }; },
+  epsCash(ev, ebitda){ const equity=ev-T.netDebt; const lostInterest=equity*(A.cashYield/100)*(1-A.tax/100); const pat=A.pat+this.targetPat(ebitda)-lostInterest; return { eps:pat/A.shares, newShares:0, promoter:A.promoter, lostInterest, equity }; },
+  epsStock(ev, ebitda){ const equity=ev-T.netDebt; const newShares=equity/A.price; const pat=A.pat+this.targetPat(ebitda); return { eps:pat/(A.shares+newShares), newShares, promoter:A.promoter*A.shares/(A.shares+newShares), equity }; },
+  /* mixed consideration: cashPct of equity in cash, rest in shares */
+  epsMix(ev, ebitda, cashPct){
+    const equity=ev-T.netDebt, cash=equity*cashPct/100, stock=equity-cash;
+    const lostInterest=cash*(A.cashYield/100)*(1-A.tax/100), newShares=stock/A.price;
+    const pat=A.pat+this.targetPat(ebitda)-lostInterest;
+    return { eps:pat/(A.shares+newShares), newShares, promoter:A.promoter*A.shares/(A.shares+newShares), lostInterest, equity, cash, stock };
+  },
+  /* Round 2 valuation helper */
+  valuation(adj, mult, synShare, debtLike){
+    const standalone=adj*mult, synValue=T.synergies*mult, synPaid=synValue*synShare/100;
+    return { standalone, synValue, synPaid, maxEV: standalone+synPaid-debtLike };
+  },
+
+  /* ---------- Round 3: seller acceptance model ---------- */
+  seller(t){
+    const total=t.ev+t.earnout, upfrontEq=t.ev-T.netDebt;
+    const lines=[]; let score=0;
+    let ps = total>=800?60: total>=750?52: total>=720?40: total>=700?32: total>=650?20: total>=600?10:0;
+    score+=ps; lines.push(total>=750?"“₹"+f(total,0)+" Cr — now we are talking.”": total>=720?"“That is no better than the fund's offer, and they close in 60 days.”": "“Below ₹720 Cr I have a cash offer on the table. Why would I take yours?”");
+    const eoShare=t.earnout/Math.max(1,total);
+    if(eoShare>0.15){ score-=10; lines.push("“An earn-out that large is not a price, it is a bet on your management of my company.”"); }
+    else if(t.earnout>0){ score-=2; lines.push("“I can live with a small earn-out if the metric is one I can see.”"); }
+    if(t.earnout>0 && (t.eoMetric==="customer"||t.eoMetric==="cashEbitda")){ score-=2; lines.push("“You want to tie my money to your accountants' definition of cash? Then the target must be generous.”"); }
+    if(t.escrow>60){ score-=14; lines.push("“₹"+f(t.escrow,0)+" Cr locked up for years — I need the money for my family, not your lawyers.”"); }
+    else if(t.escrow>35){ score-=5; lines.push("“The escrow is heavy, but if it is tied only to the NGT matter I may accept.”"); }
+    else if(t.escrow>0){ score-=2; }
+    if(t.indemnity==="uncapped"){ score-=3; lines.push("“Uncapped? Then I am never really sold. Put a number on it.”"); }
+    const sharePct=upfrontEq>0? t.shares/upfrontEq*100:0;
+    if(sharePct>40){ score-=8; lines.push("“I do not want to be a small shareholder in someone else's company. More cash.”"); }
+    else if(sharePct>0){ score-=2; }
+    score += t.retrench==="36"?8: t.retrench==="18"?4: t.retrench==="12"?0: -8;
+    if(t.retrench==="none") lines.push("“No commitment to my people? That is a deal-breaker unless the price says otherwise.”");
+    score += t.founder==="chairman"?8: t.founder==="advisor"?2: -4;
+    if(t.founder==="none") lines.push("“You want me to simply disappear. After 30 years.”");
+    const cpN=Object.values(t.cps).filter(Boolean).length;
+    if(cpN>=4){ score-=5; lines.push("“Five conditions before you pay me? The fund has none. How long will this take?”"); }
+    else if(cpN>=2){ score-=2; }
+    if(t.cps.agrinova){ lines.push("“I will call AgriNova myself. A letter from them… fine, if you must.”"); }
+    if(t.speed==="fast"){ score+=5; lines.push("“If you can close in 60 days like the fund, that counts for a lot.”"); }
+    const accepted = score>=35;
+    return { score, accepted, lines, total, sharePct, cpN, verdict: score>=50?"Seller is ready to sign.": accepted?"Seller leans towards you, narrowly.": score>=25?"Seller is leaning to the PE fund.":"Seller will take the PE fund's ₹720 Cr." };
+  },
+
+  /* ---------- Round 3: funding & leverage ---------- */
+  funding(t){
+    const upfrontEq=t.ev-T.netDebt;
+    const sum=t.cash+t.loan+t.ecb+t.shares, gap=upfrontEq-sum;
+    const newDebt=t.loan+t.ecb+T.netDebt;            // target's debt comes across
+    const ebitdaPro=A.ebitda+T.adjEbitda;
+    const lev=newDebt/ebitdaPro;
+    const cashLeft=A.cash-t.cash;
+    const interest=t.loan*FIN.loanRate/100 + t.ecb*(FIN.ecbRate+FIN.hedgeCost*t.hedge/100)/100;
+    const lostYield=t.cash*A.cashYield/100;
+    return { upfrontEq, sum, gap, ok:Math.abs(gap)<1, newDebt, lev, headroom:FIN.covenant-lev, cashLeft, interest, lostYield, newShares:t.shares/A.price, promoter:A.promoter*A.shares/(A.shares+t.shares/A.price) };
+  },
+
+  /* ---------- Round 4 / Sandbox: 18-month outcome ---------- */
+  defaultScenario(){ return { inr:-8, agrinova:"auto", synergyRate:"auto", litigation:30, exitMultiple:FIN.exitMultiple, coreEbitda:A.ebitda }; },
+  outcome(t, sc){
+    sc=Object.assign(this.defaultScenario(), sc||{});
+    const why=[];
+    // --- customer
+    let agri = sc.agrinova==="auto" ? (t.cps.agrinova?"renew":"discount") : sc.agrinova;
+    let revenue, margin;
+    if(agri==="renew"){ revenue=580; margin=0.09; why.push(["Revenue","AgriNova renewed on a 3-year term at a 4% price adjustment because written consent was a condition of the deal."]); }
+    else if(agri==="discount"){ revenue=545; margin=0.085; why.push(["Revenue","AgriNova renewed, but at 8% lower prices and a one-year term. The change-of-control clause was the lever; the founder's phone call was not."]); }
+    else { revenue=450; margin=0.08; why.push(["Revenue","AgriNova exercised its change-of-control right and moved to a Chinese supplier. 30% of revenue gone."]); }
+    let ebitda=revenue*margin;
+    // --- people
+    const ceoLeaves = t.founder==="chairman" && !t.cps.keyperson;
+    const chemistsLeave = !t.cps.keyperson && t.retention<5;
+    if(ceoLeaves){ ebitda-=3; why.push(["People","The professional CEO resigned in month 9: the founder's 'Chairman Emeritus' role created dual reporting."]); }
+    if(chemistsLeave){ ebitda-=3; why.push(["People","Two of the four key chemists left for a competitor. No non-competes, no retention package."]); }
+    else if(t.retention>=5||t.cps.keyperson){ why.push(["People","Key chemists stayed; retention agreements held through the integration."]); }
+    // --- synergies
+    let rate = sc.synergyRate==="auto" ? ({none:0.9,"12":0.8,"18":0.7,"36":0.4}[t.retrench]) : +sc.synergyRate;
+    if(t.founder==="chairman") rate-=0.1;
+    rate=clamp(rate,0,1);
+    const synergies=T.synergies*rate;
+    why.push(["Synergies", rate<0.5?"Procurement delivered; logistics and overhead savings blocked by the three-year no-retrenchment commitment.": rate<0.75?"Most savings delivered; plant-level commitments delayed overhead rationalisation by a year.":"Synergies largely delivered on plan."]);
+    // --- FX
+    const fx=sc.inr/100;
+    const exportGain = revenue*T.exportShare*(-fx)*0.3;   // margin benefit only
+    ebitda+=exportGain;
+    const ecbLoss = t.ecb*(-fx)*(1-t.hedge/100);
+    const hedgeCost = t.ecb*FIN.hedgeCost/100*t.hedge/100*1.5;
+    if(t.ecb>0) why.push(["Currency", t.hedge>=80?"The ECB was hedged; the rupee's move cost the hedge premium and nothing more.": `The rupee fell ${-sc.inr}%. Exports helped margins by ₹${f(exportGain,0)} Cr, but the unhedged dollar loan rose by ₹${f(ecbLoss,0)} Cr. A flow does not hedge a stock.`]);
+    // --- cash conversion
+    let conv = 0.65 - ({ebitda:0.15,revenue:0.10,customer:0.03,cashEbitda:0}[t.eoMetric]||0)*(t.earnout>0?1:0);
+    if(t.earnout>0 && t.eoMetric==="ebitda") why.push(["Cash", "Receivable days rose to 105: the EBITDA-linked earn-out rewarded booking sales early and holding prices with credit."]);
+    if(t.earnout>0 && t.eoMetric==="revenue") why.push(["Cash", "Revenue-linked earn-out: volume was chased at thin margins and on long credit."]);
+    // --- earn-out paid
+    let reported = ebitda + (t.eoMetric==="ebitda"&&t.earnout>0?6:0);   // seller manages the metric
+    const eoPaid = t.earnout * clamp((reported-45)/(75-45),0,1);
+    if(t.earnout>0) why.push(["Earn-out", `₹${f(eoPaid,0)} Cr of the ₹${f(t.earnout,0)} Cr earn-out became payable on FY28 ${({ebitda:"reported EBITDA",revenue:"revenue",customer:"named-customer revenue",cashEbitda:"cash-converted EBITDA"})[t.eoMetric]}.`]);
+    // --- litigation
+    const settle=sc.litigation;
+    const recovered = t.escrow>=settle? settle : (t.indemnity==="uncapped"? settle*0.8 : Math.min(t.escrow,settle));
+    const litCost=settle-recovered;
+    why.push(["Litigation", `NGT matter settled at ₹${f(settle,0)} Cr; ₹${f(recovered,0)} Cr recovered from ${t.escrow>0?"escrow":"the seller"}. Consent-to-operate ${t.cps.cto?"was a closing condition, so expansion proceeded":"arrived seven months late; expansion capex deferred"}.`]);
+    // --- one-time costs
+    const ipCost = t.cps.patent?1:4;
+    if(!t.cps.patent) why.push(["IP","Dr. Kulkarni negotiated ₹4 Cr for the patent assignment, seven months after closing."]);
+    const oneTime = 10 + t.retention + ipCost;
+    // --- consolidated leverage
+    const ecbNow = t.ecb*(1-fx*(1-t.hedge/100));
+    const netDebt = t.loan + ecbNow + T.netDebt - (A.cash-t.cash)*0.3 + eoPaid*0.5;   // some cash retained counts
+    const groupEbitda = sc.coreEbitda + ebitda + synergies;
+    const lev = Math.max(0,netDebt)/groupEbitda;
+    // --- value
+    const invested = t.ev + eoPaid + oneTime;
+    const nopat = (ebitda+synergies - (T.da+2))*(1-A.tax/100);
+    const roic = nopat/invested*100;
+    const valueNow = (ebitda+synergies)*sc.exitMultiple - litCost - ecbLoss - hedgeCost;
+    const valueCreated = valueNow - invested;
+    const price = A.price*(1 + valueCreated/A.mcap*0.6 - 0.04);
+    const planInvested=t.ev+t.earnout+10; const plan = { revenue:650, ebitda:78, synergies:T.synergies, conv:0.70, lev:0.7, roic:(78-(T.da+2))*(1-A.tax/100)/planInvested*100 };
+    return { agri, revenue, ebitda, synergies, rate, conv, eoPaid, settle, recovered, litCost, ecbLoss, hedgeCost, exportGain, oneTime, netDebt, lev, roic, valueNow, valueCreated, invested, price, plan, why, ceoLeaves, chemistsLeave,
+      bridge:[["Price paid (EV)",-t.ev],["Earn-out paid",-eoPaid],["One-time costs",-oneTime],["Business value at "+sc.exitMultiple+"x",ebitda*sc.exitMultiple],["Synergies delivered",synergies*sc.exitMultiple],["Litigation not recovered",-litCost],["Currency loss on loan",-ecbLoss-hedgeCost]] };
+  },
+  /* outcome if the seller took the PE fund */
+  walkAway(){ return { text:"The seller signed with the PE fund at ₹720 Cr. Vardhan kept its cash. Eighteen months later the Board executed a ₹400 Cr buyback and approved a ₹250 Cr greenfield actives unit; the share price is ₹745. Analysts call the balance sheet 'lazy'. The PE fund's Saraswati is struggling with the same AgriNova renegotiation and litigation you found — but it is their problem." }; },
+  defensible(){ return { ev:700, earnout:50, eoMetric:"customer", eoYears:2, escrow:40, escrowYears:3, indemnity:"uncapped", cps:{agrinova:true,patent:true,trademark:true,cto:true,keyperson:true}, retrench:"12", founder:"advisor", retention:8, speed:"normal", cash:400, loan:200, ecb:0, shares:0, hedge:100 }; },
+};
+const f=(x,d=1)=>(Math.round((+x||0)*10**d)/10**d).toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const cr=x=>"₹"+f(x,0)+" Cr";
+/* =========================================================
+   STATE
+   ========================================================= */
+const KEY="saraswati.v2";
+const ROUNDS=[
+ {id:"intro",n:"0",title:"Set-up",sub:"How this works"},
+ {id:"r1",n:"1",title:"Allocate",sub:"We have excess cash. Now what?"},
+ {id:"r2",n:"2",title:"Diligence & price",sub:"What are we really buying?"},
+ {id:"r3",n:"3",title:"Negotiate & structure",sub:"The term sheet"},
+ {id:"r4",n:"4",title:"Eighteen months later",sub:"Did we create value?"},
+ {id:"sandbox",n:"S",title:"Sandbox",sub:"Replay with other choices"},
+];
+function blank(){ return {
+  team:"", view:"intro", log:[], instructor:false, unlocked:false,
+  r1:{ reinvest:0, ret:0, acquire:0, retain:1000, hurdle:"", q3:"", q4:"", q5:"", locked:false, lockedAt:null },
+  r2:{ docs:{}, findings:[], adjustments:[], mult:12, synShare:50, debtLike:0, maxEV:"", cashPct:100, rationale:"", locked:false, lockedAt:null },
+  r3:{ ev:750, earnout:0, eoMetric:"ebitda", eoYears:2, escrow:0, escrowYears:3, indemnity:"capped", cps:{agrinova:false,patent:false,trademark:false,cto:false,keyperson:false}, retrench:"12", founder:"advisor", retention:0, speed:"normal", cash:650, loan:0, ecb:0, shares:0, hedge:0, consequences:{}, locked:false, lockedAt:null, accepted:null },
+  r4:{ scores:{}, gaps:[{text:"",src:""},{text:"",src:""},{text:"",src:""}], now:"", again:"", refuse:"", locked:false, lockedAt:null },
+  sandbox:{ scenarios:[], current:null },
+};}
+let S=load();
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.r3) return Object.assign(blank(),s); }catch(e){} return blank(); }
+let saveT; function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} const el=document.getElementById("savestate"); if(el){ el.textContent="Saving…"; clearTimeout(saveT); saveT=setTimeout(()=>el.textContent="Saved on this device",500);} }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function esc(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function available(id){ if(S.instructor&&S.unlocked) return true; const order=["intro","r1","r2","r3","r4","sandbox"]; const i=order.indexOf(id); if(i<=1) return true; const prev=order[i-1]; return S[prev]&&S[prev].locked; }
+function lockRound(id){ if(!confirm("Lock in "+ROUNDS.find(r=>r.id===id).title+"? This cannot be undone.")) return; S[id].locked=true; S[id].lockedAt=new Date().toISOString(); if(id==="r3"){ S.r3.accepted=ENGINE.seller(S.r3).accepted; } S.log.push({round:id,at:S[id].lockedAt,data:JSON.parse(JSON.stringify(S[id]))}); save(); render(); toast(ROUNDS.find(r=>r.id===id).title+" locked."); }
+
+/* =========================================================
+   RENDER SHELL
+   ========================================================= */
+function renderRail(){
+  const ol=document.getElementById("rail"); ol.innerHTML="";
+  ROUNDS.forEach(r=>{
+    const li=document.createElement("li"); const locked=S[r.id]&&S[r.id].locked; const avail=available(r.id);
+    li.className=(S.view===r.id?"current ":"")+(locked?"locked ":"")+(avail?"":"future");
+    li.innerHTML=`<span class="st">${locked?"✓":r.n}</span><span>${r.title}<small>${r.sub}</small></span>`;
+    li.onclick=()=>{ if(!avail){ toast("Lock the previous round first."); return;} S.view=r.id; save(); render(); };
+    ol.appendChild(li);
+  });
+}
+function render(){
+  renderRail();
+  const main=document.getElementById("main"), aside=document.getElementById("aside");
+  const V={intro:[INTRO,ASIDE_INTRO],r1:[R1,ASIDE_R1],r2:[R2,ASIDE_R2],r3:[R3,ASIDE_R3],r4:[R4,ASIDE_R4],sandbox:[SANDBOX,ASIDE_SANDBOX]}[S.view]||[INTRO,ASIDE_INTRO];
+  main.innerHTML=V[0](); aside.innerHTML=V[1]();
+  if(S.instructor && TEACH[S.view]) main.insertAdjacentHTML("beforeend",`<div class="tnote"><div class="eyebrow">Instructor · teaching note</div>${TEACH[S.view]}</div>`);
+  ({r1:wireR1,r2:wireR2,r3:wireR3,r4:wireR4,sandbox:wireSandbox}[S.view]||(()=>{}))();
+  glossify(main); glossify(aside);
+  document.getElementById("team").value=S.team;
+  document.getElementById("banner").style.display=S.instructor?"flex":"none";
+  window.scrollTo({top:0});
+}
+const lockBar=(id,ready,hint)=>`<div class="actions"><button class="btn primary" id="lockBtn" ${S[id].locked||!ready?"disabled":""}>${S[id].locked?"Locked":"Lock in "+ROUNDS.find(r=>r.id===id).title}</button><span class="hint">${S[id].locked?"Locked "+new Date(S[id].lockedAt).toLocaleString("en-IN"):hint}</span></div>`;
+const maths=(id,body)=>`<details><summary>Show the maths</summary><div class="maths" id="${id}">${body||""}</div></details>`;
+
+/* =========================================================
+   INTRO
+   ========================================================= */
+function INTRO(){ return `
+<div class="card lead"><div class="eyebrow">Module 5 · M&amp;A and Business Valuation</div>
+<h1>You are the CFO. There is ₹1,000 Cr on the balance sheet and a target with a price tag.</h1>
+<p class="sub">Over four rounds you will decide whether to buy, what to pay, how to structure it, and then find out what happened. Each round ends with a lock-in. Nothing locked can be changed.</p>
+<div class="intro-grid">
+<div><b>Read, then decide</b>The narrative is self-contained. Any underlined term shows its meaning when you hover or tap it; the glossary button collects them all.</div>
+<div><b>The CFO's note</b>The panel on the right explains the idea behind each decision and can show the maths behind every number on screen.</div>
+<div><b>Lock-ins are real</b>Submit a round and it is frozen. The next round uses what you chose. After Round 4 a sandbox opens where you can replay with different choices and compare.</div>
+<div><b>Your data stays here</b>Everything is saved in this browser. Export a file to move devices or to submit your team's work; import to restore.</div></div>
+<div class="actions"><button class="btn primary" onclick="S.view='r1';save();render()">Begin Round 1 →</button><span class="hint">Enter your team name at the top first.</span></div></div>
+<div class="card"><h2 style="margin-top:0">The journey you are about to take</h2>
+<div class="twrap"><table><tr><th>Round</th><th>The question</th><th>What you lock in</th></tr>
+<tr><td>1 · Allocate</td><td>We have excess cash. Now what?</td><td>Where the ₹1,000 Cr goes, and the hurdle an acquisition must beat</td></tr>
+<tr><td>2 · Diligence &amp; price</td><td>What are we really buying?</td><td>Your findings, normalised EBITDA, maximum price, cash or shares</td></tr>
+<tr><td>3 · Negotiate &amp; structure</td><td>On what terms, and funded how?</td><td>A term sheet the seller will accept or reject, and the funding plan</td></tr>
+<tr><td>4 · Eighteen months later</td><td>Did we create value?</td><td>A scorecard, and each gap traced to an earlier decision</td></tr>
+<tr><td>Sandbox</td><td>What if we had chosen differently?</td><td>Scenarios compared against your locked path</td></tr></table></div></div>`; }
+function ASIDE_INTRO(){ return `<div class="note"><div class="eyebrow">Why rounds</div><h4>Value is lost early and noticed late</h4><p>Most acquisition value is destroyed by decisions made under incomplete information that later become irreversible: the price paid, the structure chosen, the debt taken on. Locking each round makes that irreversibility felt rather than described.</p></div>
+<div class="note"><div class="eyebrow">For the instructor</div><h4>Instructor mode</h4><p>Open the page with <span class="mono">?instructor=1</span> added to the address to see teaching notes, unlock all rounds and load team files into the dashboard.</p></div>`; }
+
+/* =========================================================
+   ROUND 1
+   ========================================================= */
+function R1(){ const r=S.r1; return `<div class="${r.locked?"locked":""}">
+<div class="card lead"><div class="eyebrow">Round 1 · Capital allocation</div><h1>We have excess cash. Now what?</h1><p class="sub">Vardhan Specialty Chemicals, August 2026</p></div>
+<div class="card"><h2 style="margin-top:0">The situation</h2>
+<p>Vardhan Specialty Chemicals is a listed mid-cap manufacturer of chemical intermediates based in Gujarat, with revenue of ₹3,000 Cr and a 15% EBITDA margin. Three strong years in its core business have left it debt-free with ₹1,000 Cr of excess cash — money beyond what operations need. The promoter family holds 52%; the rest is with institutions and the public.</p>
+<p>Growth in the core is slowing. Chinese capacity has come back, pricing is softening, and at the last board meeting the Chairman summarised the mood:</p>
+<blockquote>“We have a fortress balance sheet and a business that is running out of road. What are we doing with the cash?”</blockquote>
+<p>Two independent directors favour a large share buyback. The promoter family wants to move up the value chain into agrochemical actives, where margins are higher and customers stickier. Both positions are reasonable. Both carry a signal the market will read.</p>
+<p>You are the CFO. The Board has asked you for a recommendation on capital allocation — and, if you recommend an acquisition, a complete deal thesis.</p>
+<h3>Vardhan — key figures (FY26)</h3><div class="twrap"><table>
+<tr><th>Item</th><th class="n">Value</th><th>Item</th><th class="n">Value</th></tr>
+<tr><td>Revenue</td><td class="n">${cr(A.revenue)}</td><td>Shares outstanding</td><td class="n">${A.shares} Cr</td></tr>
+<tr><td>EBITDA (15%)</td><td class="n">${cr(A.ebitda)}</td><td>Share price</td><td class="n">₹${A.price}</td></tr>
+<tr><td>Profit after tax</td><td class="n">${cr(A.pat)}</td><td>Market capitalisation</td><td class="n">${cr(A.mcap)}</td></tr>
+<tr><td>EPS</td><td class="n">₹${f(A.eps,1)}</td><td>Excess cash</td><td class="n">${cr(A.cash)}</td></tr>
+<tr><td>Debt</td><td class="n">Nil</td><td>Enterprise value</td><td class="n">${cr(A.ev)} (${f(A.multiple,1)}x EBITDA)</td></tr>
+<tr><td>Promoter holding</td><td class="n">${A.promoter}%</td><td>Yield on surplus cash (pre-tax)</td><td class="n">${A.cashYield}%</td></tr>
+<tr><td>Cost of capital (WACC)</td><td class="n">${A.wacc}%</td><td>Tax rate</td><td class="n">${A.tax}%</td></tr></table></div>
+<h2>The opportunity: Saraswati Agro-Actives</h2>
+<p>An investment banker has brought Vardhan what he calls a proprietary opportunity. Saraswati Agro-Actives is an unlisted, promoter-owned manufacturer of agrochemical actives in Maharashtra. The founder, Mr. Deshpande, is 64, has no successor in the family and is open to a sale. The banker describes a “high-growth regional player with strong export relationships”; about 40% of revenue is exports invoiced in US dollars. He indicates an enterprise value of ₹800 Cr and mentions, almost in passing, that a private equity fund has also shown interest.</p>
+<div class="twrap"><table><tr><th>Saraswati — banker's summary (FY26)</th><th class="n">₹ Cr</th></tr>
+<tr><td>Revenue</td><td class="n">${T.revenue}</td></tr><tr><td>EBITDA (12%)</td><td class="n">${T.ebitda}</td></tr><tr><td>Depreciation</td><td class="n">${T.da}</td></tr><tr><td>Interest</td><td class="n">${T.interest}</td></tr><tr><td>Profit after tax</td><td class="n">${T.pat}</td></tr><tr><td>Net debt</td><td class="n">${T.netDebt}</td></tr><tr><td>Revenue growth, 3-year CAGR</td><td class="n">${T.growth}%</td></tr><tr><td>Employees</td><td class="n">${T.employees}</td></tr><tr><td>Indicated enterprise value</td><td class="n">${T.askEV}</td></tr></table></div>
+<p>Vardhan's strategy team believes the combination could yield ₹15 Cr a year of run-rate cost synergies within two years — procurement, shared logistics, overhead — and that Vardhan's distribution could add domestic revenue to Saraswati's products, though nobody has quantified this.</p>
+<div class="calc"><div class="eyebrow">Quick check · what would an acquisition have to earn?</div>
+<p style="font-size:.88rem;margin:.4rem 0 .8rem">Try any price and any EBITDA. The engine shows the multiple you would be paying against Vardhan's own, and what happens to EPS under cash and under shares.</p>
+<div class="grid"><div><label>Enterprise value paid (₹ Cr)</label><input type="number" id="qEV" value="${T.askEV}" step="10"></div><div><label>EBITDA you believe is repeatable (₹ Cr)</label><input type="number" id="qEB" value="${T.ebitda}" step="1"></div></div>
+<div class="kpis" id="qOut"></div>${maths("qMaths")}</div></div>
+<div class="decision"><div class="head"><div><div class="eyebrow">Decision · lock in to finish Round 1</div><h2>Where does the ₹1,000 Cr go?</h2></div><span class="stamp">LOCKED</span></div>
+<div class="alloc">${allocRow("reinvest","Reinvest","Organic growth: capacity, products, technology, people")}${allocRow("ret","Return to shareholders","Dividend, buyback, special dividend")}${allocRow("acquire","Acquire / partner","M&amp;A, joint venture, alliance")}${allocRow("retain","Retain","Keep as reserve or reduce risk")}</div>
+<div class="total" id="allocTotal"></div><div class="kpis" id="allocOut"></div>
+<div class="q"><label>Minimum return an acquisition must earn for you to prefer it to a buyback<small>Enter a percentage and explain in one line how you derived it.</small></label><div style="display:grid;grid-template-columns:120px 1fr;gap:.6rem"><input type="number" id="hurdle" placeholder="%" step="0.5" value="${r.hurdle}"><input type="text" id="q3" placeholder="e.g. WACC plus a premium for integration risk" value="${esc(r.q3)}"></div></div>
+<div class="q"><label>What will the market read into your choice?<small>The second-order effect: what does each option signal about management's beliefs?</small></label><textarea id="q4">${esc(r.q4)}</textarea></div>
+<div class="q"><label>What must you know before committing to an acquisition?<small>List the information you would insist on before the Board sees a number.</small></label><textarea id="q5">${esc(r.q5)}</textarea></div>
+<div class="debrief"><h3>After the lock-in</h3>
+<p>Vardhan trades at ${f(A.multiple,1)}x EBITDA. A buyback is an “acquisition” of Vardhan's own cash flows at ${f(A.multiple,1)}x with no diligence risk and no integration risk. That is the yardstick: an acquisition has to be bought at an effective multiple below ${f(A.multiple,1)}x on repeatable EBITDA — after whatever you pay for synergies — or it dilutes Vardhan's owners by construction.</p>
+<p>Holding cash is not free either: it earns ${A.cashYield}% pre-tax, about ${f(A.cashYield*(1-A.tax/100),1)}% after tax, against an ${A.wacc}% cost of capital — a drag of roughly ${f(ENGINE.cashDrag(),1)}% a year. But a fortress balance sheet has option value in a cyclical industry; retaining ₹200–300 Cr deliberately is defensible, retaining everything is not.</p>
+<p>On signalling: a large buyback tells the market “no growth ideas”; a large acquisition invites the “empire building” discount unless the thesis is crisp. The promoter's interests and the minority's diverge here — the CFO's job is to make that visible to the Board, and to fix the hurdle before the target has a name.</p>
+<p><b>You locked:</b> Reinvest ${cr(r.reinvest)} · Return ${cr(r.ret)} · Acquire ${cr(r.acquire)} · Retain ${cr(r.retain)} · Hurdle ${r.hurdle||"—"}%</p>
+${r.locked?`<div class="actions"><button class="btn primary" onclick="S.view='r2';save();render()">Continue to Round 2 →</button></div>`:""}</div>
+${lockBar("r1",false,"Allocation must total ₹1,000 Cr and the hurdle must be filled in.")}</div></div>`; }
+function allocRow(k,label,small){ const v=S.r1[k]; return `<div class="row"><label>${label}<small>${small}</small></label><input type="range" min="0" max="1000" step="10" data-k="${k}" value="${v}"><input type="number" min="0" max="1000" step="10" data-k="${k}" value="${v}"></div>`; }
+function ASIDE_R1(){ const bb=ENGINE.buyback(1000); return `
+<div class="note"><div class="eyebrow">CFO's note · Round 1</div><h4>The yardstick is your own multiple</h4><p>Before looking at any target, know what the alternative earns. A buyback at today's price buys Vardhan's own profits at ${f(A.multiple,1)}x EBITDA — with none of the risk of buying someone else's.</p><p>So the question for any acquisition is not “is it a good business?” but “are we paying less than ${f(A.multiple,1)}x for profits that will actually repeat?”</p>
+${maths("",`Market cap = ${A.shares} Cr shares × ₹${A.price} = <b>${cr(A.mcap)}</b>\nEV = market cap − excess cash = ${f(A.mcap,0)} − ${f(A.cash,0)} = <b>${cr(A.ev)}</b>\nMultiple = EV ÷ EBITDA = ${f(A.ev,0)} ÷ ${A.ebitda} = <b>${f(A.multiple,1)}x</b>\n\nA ₹1,000 Cr buyback at ₹${A.price}:\nshares retired = 1,000 ÷ ${A.price} = <b>${f(bb.retired,2)} Cr</b>\nEPS = (${A.pat} − lost interest) ÷ ${f(A.shares-bb.retired,2)} = <b>₹${f(bb.eps,1)}</b> (vs ₹${f(A.eps,1)})\npromoter holding → <b>${f(bb.promoter,1)}%</b>`)}</div>
+<div class="note"><div class="eyebrow">Second-order effect</div><h4>Cash is not a neutral choice</h4><p>Surplus cash earns ${A.cashYield}% before tax; the company's capital costs ${A.wacc}%. Every year the cash sits, roughly ${f(ENGINE.cashDrag(),1)}% of it is quietly lost. Yet in a cyclical business, cash is also the option to act when competitors cannot. The answer is a number, not a principle.</p></div>
+<div class="note"><div class="eyebrow">Before you lock</div><h4>What a weak answer looks like</h4><p>“Acquire ₹800 Cr because the promoter wants growth.” No hurdle, no thesis, no view on what the market will conclude. A strong answer names the hurdle first, then the allocation, then the information it would need before a single rupee moves.</p></div>`; }
+function wireR1(){
+  const r=S.r1;
+  document.querySelectorAll('.alloc input[data-k]').forEach(inp=>inp.addEventListener('input',e=>{ const k=e.target.dataset.k; let v=clamp(+e.target.value||0,0,1000); r[k]=v; document.querySelectorAll(`.alloc input[data-k="${k}"]`).forEach(o=>{ if(o!==e.target) o.value=v; }); updateAlloc(); save(); }));
+  ["hurdle","q3","q4","q5"].forEach(id=>document.getElementById(id).addEventListener('input',e=>{ r[id]=e.target.value; save(); updateAlloc(); }));
+  ["qEV","qEB"].forEach(id=>document.getElementById(id).addEventListener('input',updateQuick));
+  document.getElementById("lockBtn").onclick=()=>lockRound("r1");
+  updateAlloc(); updateQuick();
+}
+function updateAlloc(){
+  const r=S.r1, tot=r.reinvest+r.ret+r.acquire+r.retain, el=document.getElementById("allocTotal"); const ok=tot===1000;
+  el.className="total "+(ok?"good":"bad"); el.innerHTML=`<span>Total allocated</span><span class="num">${cr(tot)} ${ok?"✓":"— must equal ₹1,000 Cr ("+(tot>1000?"over":"under")+" by "+cr(Math.abs(1000-tot))+")"}</span>`;
+  const bb=ENGINE.buyback(r.ret), drag=r.retain*ENGINE.cashDrag()/100;
+  document.getElementById("allocOut").innerHTML=`<div class="kpi"><div class="eyebrow">If returned via buyback</div><div class="v">₹${f(bb.eps,1)}</div><small>EPS after, vs ₹${f(A.eps,1)} now · promoter ${f(bb.promoter,1)}%</small></div><div class="kpi"><div class="eyebrow">Cost of retaining</div><div class="v ${drag>0?'bad':''}">${cr(drag)}/yr</div><small>value lost holding ${cr(r.retain)} below WACC</small></div><div class="kpi"><div class="eyebrow">Acquisition budget</div><div class="v">${cr(r.acquire)}</div><small>vs asking EV ${cr(T.askEV)} (equity ${cr(T.askEV-T.netDebt)})</small></div>`;
+  if(!r.locked) document.getElementById("lockBtn").disabled=!(ok && r.hurdle!=="" && !isNaN(+r.hurdle));
+}
+function updateQuick(){
+  const ev=+document.getElementById("qEV").value||0, eb=+document.getElementById("qEB").value||1;
+  const m=ENGINE.multiple(ev,eb), c=ENGINE.epsCash(ev,eb), s=ENGINE.epsStock(ev,eb); const cls=x=>x>A.multiple?"bad":"good", ecls=x=>x<A.eps?"bad":"good";
+  document.getElementById("qOut").innerHTML=`<div class="kpi"><div class="eyebrow">Multiple paid</div><div class="v ${cls(m)}">${f(m,1)}x</div><small>Vardhan's own: ${f(A.multiple,1)}x</small></div><div class="kpi"><div class="eyebrow">EPS · all cash</div><div class="v ${ecls(c.eps)}">₹${f(c.eps,1)}</div><small>${f((c.eps/A.eps-1)*100,1)}% vs ₹${f(A.eps,1)}</small></div><div class="kpi"><div class="eyebrow">EPS · all shares</div><div class="v ${ecls(s.eps)}">₹${f(s.eps,1)}</div><small>${f((s.eps/A.eps-1)*100,1)}% · promoter → ${f(s.promoter,1)}%</small></div>`;
+  document.getElementById("qMaths").innerHTML=`Equity paid = EV − net debt = ${f(ev,0)} − ${T.netDebt} = <b>${cr(c.equity)}</b>\nTarget PAT at EBITDA ${eb} = (${eb} − ${T.da} D&A − ${T.interest} interest) × (1 − ${A.tax}%) = <b>${cr(ENGINE.targetPat(eb))}</b>\n\nAll cash: interest forgone = ${f(c.equity,0)} × ${A.cashYield}% × (1 − ${A.tax}%) = <b>${cr(c.lostInterest)}</b>\n  EPS = (${A.pat} + ${f(ENGINE.targetPat(eb),0)} − ${f(c.lostInterest,0)}) ÷ ${A.shares} = <b>₹${f(c.eps,1)}</b>\nAll shares: new shares = ${f(c.equity,0)} ÷ ₹${A.price} = <b>${f(s.newShares,2)} Cr</b>\n  EPS = (${A.pat} + ${f(ENGINE.targetPat(eb),0)}) ÷ ${f(A.shares+s.newShares,2)} = <b>₹${f(s.eps,1)}</b>\n  promoter = ${A.promoter}% × ${A.shares} ÷ ${f(A.shares+s.newShares,2)} = <b>${f(s.promoter,1)}%</b>`;
+}
+
+/* =========================================================
+   ROUND 2 — DATA ROOM
+   ========================================================= */
+let docTab="cust", docOpenedAt=null;
+function R2(){ const r=S.r2; return `<div class="${r.locked?"locked":""}">
+<div class="card lead"><div class="eyebrow">Round 2 · Due diligence and price</div><h1>What are we really buying?</h1><p class="sub">Vardhan has signed an NDA and been given limited access to Saraswati's data room.</p></div>
+<div class="lockedbox"><b>From Round 1:</b> you set aside ${cr(S.r1.acquire)} for acquisition and a hurdle of ${S.r1.hurdle||"—"}%. The seller's asking price is ${cr(T.askEV)} enterprise value (${cr(T.askEV-T.netDebt)} equity).</div>
+<div class="card"><h2 style="margin-top:0">The data room</h2>
+<p>Four documents have been made available. Read them the way a diligence team would: the important facts are not labelled, and what is missing from the room matters too. Each document you open is noted, as it would be in a real data room.</p>
+<div class="tabs" id="docTabs"></div><div class="doc" id="docView"></div>
+<div class="findings"><h3>Flag your findings</h3><p style="font-size:.9rem">For each thing you find, say what it changes: your view of the business, the value, the deal terms, or whether you proceed at all.</p>
+<div id="findList"></div><button class="btn" id="addFinding">+ Add a finding</button></div></div>
+<div class="decision"><div class="head"><div><div class="eyebrow">Decision · lock in to finish Round 2</div><h2>What is it worth, and how much will we pay?</h2></div><span class="stamp">LOCKED</span></div>
+<div class="field"><label>Normalise EBITDA<small>Start from the reported ₹${T.ebitda} Cr. Add each adjustment with its reason (use a negative number to remove something).</small></label><div id="adjList"></div><button class="btn" id="addAdj">+ Add an adjustment</button>
+<div class="kpis" id="adjOut"></div></div>
+<div class="field"><label>Valuation<small>Choose the multiple you think a private actives business deserves, how much of the synergy value you are willing to hand to the seller, and any debt-like items to deduct.</small></label>
+<div class="inline"><div><label class="hint">Multiple on normalised EBITDA</label><input type="number" id="mult" step="0.5" value="${r.mult}"></div><div><label class="hint">Share of synergy value paid to seller (%)</label><input type="number" id="synShare" step="5" min="0" max="100" value="${r.synShare}"></div><div><label class="hint">Debt-like items (₹ Cr)</label><input type="number" id="debtLike" step="5" value="${r.debtLike}"></div></div>
+<div class="kpis" id="valOut"></div>${maths("valMaths")}</div>
+<div class="field"><label>Your maximum enterprise value (₹ Cr)<small>The price above which you will walk away. You may override the engine's suggestion — but say why.</small></label><div class="inline"><input type="number" id="maxEV" step="10" value="${r.maxEV}"><input type="text" id="rationale" placeholder="Why this number" value="${esc(r.rationale)}"></div></div>
+<div class="field"><label>Consideration<small>How much of the equity price would you pay in cash, and how much in Vardhan shares?</small></label><input type="range" id="cashPct" min="0" max="100" step="10" value="${r.cashPct}"><div class="rangeval" id="cashPctVal"></div><div class="kpis" id="mixOut"></div>${maths("mixMaths")}</div>
+<div class="debrief"><h3>After the lock-in · the five findings</h3><div id="keyCompare"></div>
+<p>Adjusted EBITDA is ${T.adjEbitda}. At a fair private-company multiple of ${CASE.fairMultiple}x, stand-alone value is ${cr(T.adjEbitda*CASE.fairMultiple)}. Synergies of ₹${T.synergies} Cr a year are worth ${cr(T.synergies*CASE.fairMultiple)} — but the buyer does the work, so paying for at most half is defensible. Deduct ₹25–30 Cr of debt-like litigation. A defensible maximum is ₹600–650 Cr; ₹700 Cr is an aggressive ceiling. At ₹800 Cr the buyer pays ${f(800/T.adjEbitda,1)}x adjusted EBITDA and hands the seller all of the synergies plus goodwill for nothing.</p>
+<p><b>You locked:</b> adjusted EBITDA ₹${f(adjEbitda(),0)} Cr · maximum EV ${cr(+r.maxEV||0)} · ${r.cashPct}% cash.</p>
+${r.locked?`<div class="actions"><button class="btn primary" onclick="S.view='r3';save();render()">Continue to Round 3 →</button></div>`:""}</div>
+${lockBar("r2",false,"Flag at least three findings, enter at least one adjustment and a maximum EV.")}</div></div>`; }
+function adjEbitda(){ return T.ebitda + S.r2.adjustments.reduce((a,x)=>a+(+x.amt||0),0); }
+function ASIDE_R2(){ return `
+<div class="note"><div class="eyebrow">CFO's note · Round 2</div><h4>Diligence reduces uncertainty; it does not hunt for “no”</h4><p>You are testing the deal thesis: repeatable earnings, durable customers, clean ownership of what you are buying, cash that actually arrives. Every finding should end in one of four words: business, value, terms, or walk-away.</p></div>
+<div class="note"><div class="eyebrow">How to normalise</div><h4>Only what repeats counts</h4><p>Strip anything that will not recur — government settlements, insurance recoveries, disposals. Then ask whether the margin you are left with is the margin the story was sold on.</p>${maths("",`Reported EBITDA          60\n− one-time export incentive  ?\n− insurance recovery        ?\n= normalised EBITDA          ?\n\nStand-alone value = normalised × multiple\nSynergy value     = ${T.synergies} × multiple\nMax EV = stand-alone + (share of synergies you pay for) − debt-like items`)}</div>
+<div class="note"><div class="eyebrow">Second-order effect</div><h4>Whose synergies are they?</h4><p>Synergies exist only if the buyer delivers them. Every rupee of synergy value conceded in price is a rupee of margin of safety given away before the work starts — and the seller will still ask for the headline.</p></div>
+<div class="note"><div class="eyebrow">Cash or shares</div><h4>Consideration moves risk</h4><p>Paying in shares keeps cash and shares post-deal risk with the seller, but dilutes the promoter and makes the seller a shareholder you now live with. Paying in cash is clean, and leaves you thinner.</p></div>`; }
+function wireR2(){
+  const r=S.r2;
+  // tabs
+  const tabs=document.getElementById("docTabs");
+  function drawTabs(){ tabs.innerHTML=DOCS.map(d=>`<button class="${docTab===d.id?"on":""}" data-d="${d.id}">${d.title}${r.docs[d.id]?'<span class="seen"></span>':""}</button>`).join(""); tabs.querySelectorAll("button").forEach(b=>b.onclick=()=>{ closeDoc(); docTab=b.dataset.d; openDoc(); drawTabs(); }); }
+  function openDoc(){ const d=DOCS.find(x=>x.id===docTab); docOpenedAt=Date.now(); r.docs[d.id]=r.docs[d.id]||{opens:0,secs:0}; r.docs[d.id].opens++; document.getElementById("docView").innerHTML=`<div class="dochead">${d.head}</div>${d.body}`; glossify(document.getElementById("docView")); save(); }
+  function closeDoc(){ if(docOpenedAt&&r.docs[docTab]){ r.docs[docTab].secs+=Math.round((Date.now()-docOpenedAt)/1000); } docOpenedAt=null; }
+  window.addEventListener("beforeunload",closeDoc); drawTabs(); openDoc();
+  // findings
+  const fl=document.getElementById("findList");
+  function drawFind(){ fl.innerHTML=r.findings.map((x,i)=>`<div class="finding"><input type="text" data-i="${i}" data-k="text" placeholder="What did you find?" value="${esc(x.text)}"><select data-i="${i}" data-k="change">${["business","value","terms","walk-away"].map(o=>`<option ${x.change===o?"selected":""}>${o}</option>`).join("")}</select><button data-i="${i}" title="Remove">×</button></div>`).join("");
+    fl.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",e=>{ r.findings[+e.target.dataset.i][e.target.dataset.k]=e.target.value; save(); gate(); }));
+    fl.querySelectorAll("button").forEach(b=>b.onclick=()=>{ r.findings.splice(+b.dataset.i,1); save(); drawFind(); gate(); }); }
+  document.getElementById("addFinding").onclick=()=>{ r.findings.push({text:"",change:"value"}); drawFind(); fl.querySelector(".finding:last-child input").focus(); };
+  drawFind();
+  // adjustments
+  const al=document.getElementById("adjList");
+  function drawAdj(){ al.innerHTML=r.adjustments.map((x,i)=>`<div class="adj"><input type="text" data-i="${i}" data-k="why" placeholder="Reason" value="${esc(x.why)}"><input type="number" data-i="${i}" data-k="amt" placeholder="₹ Cr" value="${x.amt}"><button data-i="${i}">×</button></div>`).join("");
+    al.querySelectorAll("input").forEach(el=>el.addEventListener("input",e=>{ r.adjustments[+e.target.dataset.i][e.target.dataset.k]=e.target.value; save(); calc(); }));
+    al.querySelectorAll("button").forEach(b=>b.onclick=()=>{ r.adjustments.splice(+b.dataset.i,1); save(); drawAdj(); calc(); }); }
+  document.getElementById("addAdj").onclick=()=>{ r.adjustments.push({why:"",amt:""}); drawAdj(); al.querySelector(".adj:last-child input").focus(); };
+  drawAdj();
+  ["mult","synShare","debtLike","maxEV","rationale"].forEach(id=>document.getElementById(id).addEventListener("input",e=>{ r[id]=id==="rationale"?e.target.value:+e.target.value; if(id==="maxEV") r.maxEV=e.target.value; save(); calc(); }));
+  document.getElementById("cashPct").addEventListener("input",e=>{ r.cashPct=+e.target.value; save(); calc(); });
+  document.getElementById("lockBtn").onclick=()=>{ closeDoc(); lockRound("r2"); };
+  function gate(){ if(r.locked) return; const okF=r.findings.filter(x=>x.text.trim()).length>=3, okA=r.adjustments.some(x=>x.amt!==""&&!isNaN(+x.amt)), okE=r.maxEV!==""&&+r.maxEV>0; document.getElementById("lockBtn").disabled=!(okF&&okA&&okE); }
+  function calc(){
+    const adj=adjEbitda(); document.getElementById("adjOut").innerHTML=`<div class="kpi"><div class="eyebrow">Normalised EBITDA</div><div class="v">${cr(adj)}</div><small>reported ${T.ebitda} ${adj<T.ebitda?"− "+f(T.ebitda-adj,0):"+ "+f(adj-T.ebitda,0)}</small></div><div class="kpi"><div class="eyebrow">Margin</div><div class="v">${f(adj/T.revenue*100,1)}%</div><small>banker said 12.0%</small></div><div class="kpi"><div class="eyebrow">Asking price is</div><div class="v ${T.askEV/adj>A.multiple?"bad":"good"}">${f(T.askEV/adj,1)}x</div><small>vs Vardhan's ${f(A.multiple,1)}x</small></div>`;
+    const v=ENGINE.valuation(adj,r.mult,r.synShare,r.debtLike);
+    document.getElementById("valOut").innerHTML=`<div class="kpi"><div class="eyebrow">Stand-alone value</div><div class="v">${cr(v.standalone)}</div><small>${f(adj,0)} × ${r.mult}x</small></div><div class="kpi"><div class="eyebrow">Synergy value paid</div><div class="v">${cr(v.synPaid)}</div><small>of ${cr(v.synValue)} total</small></div><div class="kpi"><div class="eyebrow">Suggested max EV</div><div class="v">${cr(v.maxEV)}</div><small>vs asking ${cr(T.askEV)}</small></div>`;
+    document.getElementById("valMaths").innerHTML=`Stand-alone = ${f(adj,0)} × ${r.mult} = <b>${cr(v.standalone)}</b>\nSynergy value = ${T.synergies} × ${r.mult} = ${cr(v.synValue)}; you pay ${r.synShare}% = <b>${cr(v.synPaid)}</b>\nDebt-like items = <b>−${cr(r.debtLike)}</b>\nMax EV = ${f(v.standalone,0)} + ${f(v.synPaid,0)} − ${f(r.debtLike,0)} = <b>${cr(v.maxEV)}</b>\nEffective multiple at max = ${f(v.maxEV/adj,1)}x normalised EBITDA`;
+    const ev=+r.maxEV||v.maxEV, m=ENGINE.epsMix(ev,adj,r.cashPct);
+    document.getElementById("cashPctVal").textContent=`${r.cashPct}% cash · ${100-r.cashPct}% Vardhan shares · at your max EV of ${cr(ev)}`;
+    document.getElementById("mixOut").innerHTML=`<div class="kpi"><div class="eyebrow">EPS after</div><div class="v ${m.eps<A.eps?"bad":"good"}">₹${f(m.eps,1)}</div><small>vs ₹${f(A.eps,1)} (${f((m.eps/A.eps-1)*100,1)}%)</small></div><div class="kpi"><div class="eyebrow">New shares</div><div class="v">${f(m.newShares,2)} Cr</div><small>exchange ratio ${f(m.stock/A.price/1,2)} per Cr of equity</small></div><div class="kpi"><div class="eyebrow">Promoter after</div><div class="v">${f(m.promoter,1)}%</div><small>from ${A.promoter}%</small></div><div class="kpi"><div class="eyebrow">Cash used</div><div class="v">${cr(m.cash)}</div><small>of ${cr(A.cash)} on hand</small></div>`;
+    document.getElementById("mixMaths").innerHTML=`Equity = ${f(ev,0)} − ${T.netDebt} = <b>${cr(m.equity)}</b>; cash ${cr(m.cash)}, shares ${cr(m.stock)}\nNew shares = ${f(m.stock,0)} ÷ ₹${A.price} = <b>${f(m.newShares,2)} Cr</b>\nInterest forgone = ${f(m.cash,0)} × ${A.cashYield}% × (1−${A.tax}%) = ${cr(m.lostInterest)}\nEPS = (${A.pat} + ${f(ENGINE.targetPat(adj),0)} − ${f(m.lostInterest,0)}) ÷ ${f(A.shares+m.newShares,2)} = <b>₹${f(m.eps,1)}</b>`;
+    gate();
+  }
+  calc();
+  // answer-key comparison (only visible when locked)
+  document.getElementById("keyCompare").innerHTML=`<div class="twrap"><table><tr><th>Finding (document)</th><th>Changes</th><th>What it means</th></tr>${FINDINGS_KEY.map(k=>`<tr><td>${k.title} <span class="hint">(${DOCS.find(d=>d.id===k.doc).title})</span></td><td><span class="pill ${k.change==="terms"?"lock":"bad"}">${k.change}</span></td><td>${k.note}</td></tr>`).join("")}</table></div><p class="hint">Documents you opened: ${DOCS.map(d=>d.title+" "+(r.docs[d.id]?`(${r.docs[d.id].opens}×, ${r.docs[d.id].secs}s)`:"(never)")).join(" · ")}</p>`;
+}
+
+/* =========================================================
+   ROUND 3 — TERM SHEET
+   ========================================================= */
+function R3(){ const t=S.r3; const sel=x=>x?"selected":""; return `<div class="${t.locked?"locked":""}">
+<div class="card lead"><div class="eyebrow">Round 3 · Negotiation and structure</div><h1>On what terms — and funded how?</h1><p class="sub">The banker arranges a meeting with Mr. Deshpande and Saraswati's CFO.</p></div>
+<div class="lockedbox"><b>From Round 2:</b> you normalised EBITDA to ${cr(adjEbitda())} and set a maximum EV of ${cr(+S.r2.maxEV||0)}, ${S.r2.cashPct}% in cash. The seller has not seen that number. The PE fund's offer is ${cr(FIN.peOffer)} all-cash, closing in 60 days.</div>
+<div class="card"><h2 style="margin-top:0">The seller's position</h2><p>This is what you learn over the course of the conversation. It is the seller's stated position; you must decide how much to believe and how to respond.</p>
+<div class="twrap"><table><tr><th>Issue</th><th>What he says</th></tr>${SELLER.map(([a,b])=>`<tr><td>${a}</td><td><em>${b}</em></td></tr>`).join("")}</table></div>
+<h3>Funding options (Treasury memo)</h3><div class="twrap"><table><tr><th>Option</th><th>Terms</th><th>Consequence to think about</th></tr>
+<tr><td>Pay from excess cash</td><td>Up to ₹1,000 Cr; loses ${A.cashYield}% yield</td><td>Fortress becomes thin; no buyback possible</td></tr>
+<tr><td>INR term loan</td><td>5-year, ${FIN.loanRate}%; covenant net debt / EBITDA ≤ ${FIN.covenant}x consolidated</td><td>Keeps cash; covenant tested on combined EBITDA</td></tr>
+<tr><td>USD external commercial borrowing</td><td>5-year, ${FIN.ecbRate}% in USD; hedging costs about ${FIN.hedgeCost}% a year</td><td>Cheaper headline; the liability moves with the rupee. Saraswati earns 40% in USD.</td></tr>
+<tr><td>Vardhan shares to seller</td><td>Issued at ₹${A.price} with a lock-in</td><td>No cash out; promoter dilutes; seller becomes a shareholder</td></tr></table></div></div>
+<div class="decision"><div class="head"><div><div class="eyebrow">Decision · lock in to finish Round 3</div><h2>Your term sheet</h2></div><span class="stamp">LOCKED</span></div>
+<div class="field"><label>Headline enterprise value (₹ Cr)<small>Your Round 2 maximum was ${cr(+S.r2.maxEV||0)}.</small></label><input type="range" id="ev" min="500" max="850" step="10" value="${t.ev}"><div class="rangeval" id="evVal"></div></div>
+<div class="field"><label>Earn-out<small>Deferred price paid only if a target is met. Choose the amount, the metric and the period.</small></label><div class="inline"><div><label class="hint">Amount (₹ Cr)</label><input type="number" id="earnout" min="0" step="10" value="${t.earnout}"></div><div><label class="hint">Linked to</label><select id="eoMetric"><option value="ebitda" ${sel(t.eoMetric==="ebitda")}>Reported EBITDA</option><option value="revenue" ${sel(t.eoMetric==="revenue")}>Revenue</option><option value="cashEbitda" ${sel(t.eoMetric==="cashEbitda")}>Cash-converted EBITDA</option><option value="customer" ${sel(t.eoMetric==="customer")}>Named-customer revenue retained</option></select></div><div><label class="hint">Years</label><select id="eoYears"><option ${sel(t.eoYears==1)}>1</option><option ${sel(t.eoYears==2)}>2</option><option ${sel(t.eoYears==3)}>3</option></select></div></div></div>
+<div class="field"><label>Protection for the NGT matter<small>Counsel expects a ₹20–35 Cr settlement; the claim is ₹50 Cr.</small></label><div class="inline"><div><label class="hint">Escrow (₹ Cr)</label><input type="number" id="escrow" min="0" step="5" value="${t.escrow}"></div><div><label class="hint">Escrow period (years)</label><select id="escrowYears"><option ${sel(t.escrowYears==1)}>1</option><option ${sel(t.escrowYears==2)}>2</option><option ${sel(t.escrowYears==3)}>3</option></select></div><div><label class="hint">Indemnity</label><select id="indemnity"><option value="none" ${sel(t.indemnity==="none")}>None</option><option value="capped" ${sel(t.indemnity==="capped")}>Capped at escrow</option><option value="uncapped" ${sel(t.indemnity==="uncapped")}>Uncapped (environmental)</option></select></div></div></div>
+<div class="field"><label>Conditions precedent<small>What must be in place before you pay. Each one adds time — the PE fund closes in 60 days.</small></label><div class="checks">
+<label><input type="checkbox" id="cp_agrinova" ${t.cps.agrinova?"checked":""}> Written consent from AgriNova to the change of control</label>
+<label><input type="checkbox" id="cp_patent" ${t.cps.patent?"checked":""}> Patent assignment executed by Dr. Kulkarni</label>
+<label><input type="checkbox" id="cp_trademark" ${t.cps.trademark?"checked":""}> “Saraswati” trademark transferred to the company</label>
+<label><input type="checkbox" id="cp_cto" ${t.cps.cto?"checked":""}> Fresh consent-to-operate obtained</label>
+<label><input type="checkbox" id="cp_keyperson" ${t.cps.keyperson?"checked":""}> Key-person agreements signed by CEO and four chemists</label></div></div>
+<div class="field"><label>People and founder<small>What you will and will not promise.</small></label><div class="inline"><div><label class="hint">No-retrenchment commitment</label><select id="retrench"><option value="none" ${sel(t.retrench==="none")}>None</option><option value="12" ${sel(t.retrench==="12")}>12 months, plant level</option><option value="18" ${sel(t.retrench==="18")}>18 months, plant level</option><option value="36" ${sel(t.retrench==="36")}>3 years, all staff</option></select></div><div><label class="hint">Founder's role</label><select id="founder"><option value="none" ${sel(t.founder==="none")}>No role after closing</option><option value="advisor" ${sel(t.founder==="advisor")}>Advisor, 12 months, no title</option><option value="chairman" ${sel(t.founder==="chairman")}>Chairman Emeritus</option></select></div><div><label class="hint">Retention package (₹ Cr)</label><input type="number" id="retention" min="0" step="1" value="${t.retention}"></div><div><label class="hint">Closing timetable</label><select id="speed"><option value="normal" ${sel(t.speed==="normal")}>Normal (CPs first)</option><option value="fast" ${sel(t.speed==="fast")}>Match the fund's 60 days</option></select></div></div></div>
+<div class="seller"><div class="eyebrow">The seller's likely response</div><div class="meter" id="selMeter"><i></i></div><div id="selVerdict" style="font-weight:600"></div><ul id="selLines"></ul>${maths("selMaths")}</div>
+<div class="field"><label>Funding the upfront equity<small>The cash paid at closing is EV − net debt − earn-out is paid later. Sources must add up.</small></label><div class="inline"><div><label class="hint">From excess cash (₹ Cr)</label><input type="number" id="cash" min="0" step="10" value="${t.cash}"></div><div><label class="hint">INR term loan (₹ Cr)</label><input type="number" id="loan" min="0" step="10" value="${t.loan}"></div><div><label class="hint">USD ECB (₹ Cr)</label><input type="number" id="ecb" min="0" step="10" value="${t.ecb}"></div><div><label class="hint">Vardhan shares (₹ Cr)</label><input type="number" id="shares" min="0" step="10" value="${t.shares}"></div></div>
+<div style="margin-top:.6rem"><label class="hint">Hedge on the ECB</label><input type="range" id="hedge" min="0" max="100" step="10" value="${t.hedge}"><div class="rangeval" id="hedgeVal"></div></div>
+<div class="total" id="fundTotal"></div><div class="kpis" id="fundOut"></div>${maths("fundMaths")}</div>
+<div class="field"><label>For each major term, what will it cause the seller — or his people — to do?<small>The second-order effects. One line each.</small></label>
+${[["earnout","The earn-out"],["escrow","The escrow / indemnity"],["people","The people and founder commitments"],["funding","The funding and hedging choice"]].map(([k,l])=>`<div style="margin-top:.5rem"><label class="hint">${l}</label><input type="text" data-c="${k}" value="${esc(t.consequences[k])}"></div>`).join("")}</div>
+<div class="debrief"><h3>After the lock-in</h3><div id="r3Debrief"></div>
+${t.locked?`<div class="actions"><button class="btn primary" onclick="S.view='r4';save();render()">See what happened →</button></div>`:""}</div>
+${lockBar("r3",false,"Funding must add up to the upfront equity; write one consequence per term.")}</div></div>`; }
+function ASIDE_R3(){ return `
+<div class="note"><div class="eyebrow">CFO's note · Round 3</div><h4>Every clause is a risk allocation</h4><p>A term sheet is not a list of protections; it is a statement of who bears which risk, at what price. The seller reads every clause as a price cut and will ask for the headline back.</p></div>
+<div class="note"><div class="eyebrow">Earn-outs</div><h4>The metric decides the behaviour</h4><p>Tie deferred price to reported EBITDA and the seller will manage reported EBITDA: book early, hold prices with credit, resist integration that disturbs it. Tie it to cash, or to customers staying, and the seller works on what you actually need.</p></div>
+<div class="note"><div class="eyebrow">Natural hedge?</div><h4>A flow does not hedge a stock</h4><p>Saraswati earns about ₹200 Cr a year in dollars — and only the margin on that benefits from a weak rupee. A dollar loan is a one-time liability that moves in full. The amounts and the timing do not match.</p>${maths("",`Exports ≈ ${T.revenue} × ${T.exportShare*100}% = ₹${T.revenue*T.exportShare} Cr/yr (flow)\nBenefit of an 8% fall ≈ 200 × 8% × ~30% margin ≈ ₹5 Cr/yr\nECB of ₹350 Cr (stock) × 8% = ₹28 Cr added to the liability at once`)}</div>
+<div class="note"><div class="eyebrow">Speed</div><h4>Speed is the seller's weapon</h4><p>Every condition precedent buys protection and costs days. The fund's 60-day close is what the seller will hold against you. Decide which conditions you would rather lose the deal than drop.</p></div>`; }
+function wireR3(){
+  const t=S.r3;
+  const bind=(id,fn)=>document.getElementById(id).addEventListener("input",e=>{ fn(e.target); save(); calc(); });
+  bind("ev",el=>t.ev=+el.value); bind("earnout",el=>t.earnout=+el.value||0); bind("eoMetric",el=>t.eoMetric=el.value); bind("eoYears",el=>t.eoYears=+el.value);
+  bind("escrow",el=>t.escrow=+el.value||0); bind("escrowYears",el=>t.escrowYears=+el.value); bind("indemnity",el=>t.indemnity=el.value);
+  ["agrinova","patent","trademark","cto","keyperson"].forEach(k=>bind("cp_"+k,el=>t.cps[k]=el.checked));
+  bind("retrench",el=>t.retrench=el.value); bind("founder",el=>t.founder=el.value); bind("retention",el=>t.retention=+el.value||0); bind("speed",el=>t.speed=el.value);
+  ["cash","loan","ecb","shares"].forEach(k=>bind(k,el=>t[k]=+el.value||0)); bind("hedge",el=>t.hedge=+el.value);
+  document.querySelectorAll("input[data-c]").forEach(el=>el.addEventListener("input",e=>{ t.consequences[e.target.dataset.c]=e.target.value; save(); gate(); }));
+  document.getElementById("lockBtn").onclick=()=>lockRound("r3");
+  function gate(){ if(t.locked) return; const fu=ENGINE.funding(t); const cons=["earnout","escrow","people","funding"].every(k=>(t.consequences[k]||"").trim()); document.getElementById("lockBtn").disabled=!(fu.ok&&cons); }
+  function calc(){
+    const sr=ENGINE.seller(t), fu=ENGINE.funding(t);
+    document.getElementById("evVal").textContent=`${cr(t.ev)} headline · ${cr(t.ev+t.earnout)} including earn-out · ${f((t.ev+t.earnout)/adjEbitda(),1)}x your normalised EBITDA · equity at closing ${cr(fu.upfrontEq)}`;
+    const mt=document.getElementById("selMeter"); mt.className="meter "+(sr.accepted?"":"bad"); mt.firstElementChild.style.width=clamp(sr.score,0,100)+"%";
+    document.getElementById("selVerdict").textContent=sr.verdict; document.getElementById("selLines").innerHTML=sr.lines.map(l=>`<li>${l}</li>`).join("");
+    document.getElementById("selMaths").innerHTML=`Acceptance score ${f(sr.score,0)} — the seller signs at 35 or more. The PE fund's ₹720 Cr cash offer with no conditions is already netted into the scale.\nPrice incl. earn-out ${cr(sr.total)} · earn-out share ${f(t.earnout/Math.max(1,sr.total)*100,0)}% · escrow ${cr(t.escrow)} · ${sr.cpN} conditions · shares ${f(sr.sharePct,0)}% of equity · retrenchment "${t.retrench}" · founder "${t.founder}"`;
+    document.getElementById("hedgeVal").textContent=`${t.hedge}% hedged${t.ecb>0?` · hedge cost ≈ ${cr(t.ecb*FIN.hedgeCost/100*t.hedge/100)}/yr`:""}`;
+    const ft=document.getElementById("fundTotal"); ft.className="total "+(fu.ok?"good":"bad"); ft.innerHTML=`<span>Sources vs equity at closing</span><span class="num">${cr(fu.sum)} of ${cr(fu.upfrontEq)} ${fu.ok?"✓":(fu.gap>0?"— short by "+cr(fu.gap):"— over by "+cr(-fu.gap))}</span>`;
+    document.getElementById("fundOut").innerHTML=`<div class="kpi"><div class="eyebrow">Net debt / EBITDA</div><div class="v ${fu.lev>FIN.covenant?"bad":fu.lev>1.8?"":"good"}">${f(fu.lev,1)}x</div><small>covenant ${FIN.covenant}x · headroom ${f(fu.headroom,1)}x</small></div><div class="kpi"><div class="eyebrow">Cash left</div><div class="v ${fu.cashLeft<200?"bad":""}">${cr(fu.cashLeft)}</div><small>of ${cr(A.cash)}</small></div><div class="kpi"><div class="eyebrow">Annual carry</div><div class="v">${cr(fu.interest+fu.lostYield)}</div><small>interest ${cr(fu.interest)} + yield forgone ${cr(fu.lostYield)}</small></div><div class="kpi"><div class="eyebrow">Promoter after</div><div class="v">${f(fu.promoter,1)}%</div><small>${f(fu.newShares,2)} Cr new shares</small></div>`;
+    document.getElementById("fundMaths").innerHTML=`Equity at closing = EV − net debt = ${t.ev} − ${T.netDebt} = <b>${cr(fu.upfrontEq)}</b> (earn-out ${cr(t.earnout)} paid later)\nNew group debt = loan ${t.loan} + ECB ${t.ecb} + Saraswati's ${T.netDebt} = ${cr(fu.newDebt)}\nPro-forma EBITDA = ${A.ebitda} + ${T.adjEbitda} = ${A.ebitda+T.adjEbitda}\nLeverage = ${f(fu.newDebt,0)} ÷ ${A.ebitda+T.adjEbitda} = <b>${f(fu.lev,2)}x</b>\nInterest = ${t.loan}×${FIN.loanRate}% + ${t.ecb}×(${FIN.ecbRate}% + ${FIN.hedgeCost}%×${t.hedge}%) = <b>${cr(fu.interest)}</b>`;
+    document.getElementById("r3Debrief").innerHTML = t.locked ? (sr.accepted?`<p><b>Deal agreed</b> at ${cr(t.ev)} headline${t.earnout?` plus up to ${cr(t.earnout)} earn-out`:""}. Closing ${t.speed==="fast"?"in 60 days":"after conditions are satisfied"}.</p>`:`<p><b>The seller signed with the PE fund.</b> Your terms scored ${f(sr.score,0)} against the fund's cash offer. Walking away is a capital-allocation outcome, not a failure — Round 4 shows where that leaves Vardhan.</p>`)+`<p>A defensible term sheet: ₹650–700 Cr headline with up to ₹50 Cr earn-out on cash or customer retention; ₹35–50 Cr escrow for three years with an uncapped environmental indemnity; AgriNova consent, patent assignment, trademark and consent-to-operate as conditions; 12–18 months' plant-level job protection, never three years; founder as a titled-less advisor; funding that leaves ≥ ₹300 Cr cash and hedges any dollar debt.</p>` : "";
+    gate();
+  }
+  calc();
+}
+
+/* =========================================================
+   ROUND 4 — EIGHTEEN MONTHS LATER
+   ========================================================= */
+function R4(){ const r=S.r4, t=S.r3; const accepted=t.accepted!==false;
+  if(!accepted){ const w=ENGINE.walkAway(); return `<div class="${r.locked?"locked":""}"><div class="card lead"><div class="eyebrow">Round 4 · May 2028</div><h1>You walked away. Was that right?</h1></div><div class="card"><p>${w.text}</p><p>The question for the Board is whether Vardhan's capital discipline or its growth ambition was served. Both cannot be fully true.</p></div>${R4_FORM()}</div>`; }
+  const o=ENGINE.outcome(t); const line=(l,p,a,why,fmt=x=>f(x,0),goodIfHigher=true)=>{ const bad=goodIfHigher?a<p:a>p; return `<div class="outcome-line"><div>${l}</div><div class="n">${fmt(p)}</div><div class="n ${bad?"bad":"good"}">${fmt(a)}</div><div class="why hint">${why}</div></div>`; };
+  const W=Object.fromEntries(o.why.map(([k,v])=>[k,(o.why.filter(x=>x[0]===k).map(x=>x[1]).join(" "))]));
+  return `<div class="${r.locked?"locked":""}">
+<div class="card lead"><div class="eyebrow">Round 4 · May 2028</div><h1>The deal is done. Did we create value?</h1><p class="sub">Closed November 2026 at ${cr(t.ev)} enterprise value${t.earnout?` with up to ${cr(t.earnout)} earn-out`:""}, funded by ${[t.cash&&cr(t.cash)+" cash",t.loan&&cr(t.loan)+" INR loan",t.ecb&&cr(t.ecb)+" USD ECB ("+t.hedge+"% hedged)",t.shares&&cr(t.shares)+" in shares"].filter(Boolean).join(", ")}.</p></div>
+<div class="card"><h2 style="margin-top:0">What happened</h2>
+<div class="outcome-line" style="font-weight:600;border-bottom:2px solid var(--line)"><div>Measure (FY28)</div><div class="n">Plan</div><div class="n">Actual</div><div class="hint">Why</div></div>
+${line("Saraswati revenue (₹ Cr)",o.plan.revenue,o.revenue,W.Revenue||"")}
+${line("Saraswati EBITDA, normalised (₹ Cr)",o.plan.ebitda,o.ebitda+o.synergies,(W.People||"")+" "+(W.Currency||""))}
+${line("Cost synergies, run-rate (₹ Cr)",o.plan.synergies,o.synergies,W.Synergies||"")}
+${line("Cash conversion",o.plan.conv,o.conv,W.Cash||"",x=>f(x*100,0)+"%")}
+${line("Earn-out paid (₹ Cr)",t.earnout,o.eoPaid,W["Earn-out"]||"No earn-out in the deal.",x=>f(x,0),false)}
+${line("Litigation cost to Vardhan (₹ Cr)",0,o.litCost,W.Litigation||"",x=>f(x,0),false)}
+${line("Group net debt / EBITDA",o.plan.lev,o.lev,o.lev>1.2?"The Board has shelved the buyback for two years.":"Balance sheet remains comfortable.",x=>f(x,1)+"x",false)}
+${line("Return on invested capital, year 2",o.plan.roic,o.roic,(o.roic<o.plan.roic?"Below the deal plan. ":"On or above plan. ")+"The plan expected year-2 returns to build to the "+A.wacc+"% cost of capital by year 5; at this price that is the bar.",x=>f(x,1)+"%")}
+${line("Vardhan share price",A.price,o.price,o.price<A.price?"Two sell-side downgrades citing 'capital allocation discipline'.":"The market has given the deal credit.",x=>"₹"+f(x,0))}
+<div class="kpis" style="margin-top:1rem"><div class="kpi"><div class="eyebrow">Value created to date</div><div class="v ${o.valueCreated<0?"bad":"good"}">${cr(o.valueCreated)}</div><small>business worth ${cr(o.valueNow)} vs ${cr(o.invested)} invested</small></div><div class="kpi"><div class="eyebrow">People</div><div class="v">${o.ceoLeaves?"CEO left":"CEO stayed"}</div><small>${o.chemistsLeave?"2 of 4 chemists left":"chemists retained"}</small></div><div class="kpi"><div class="eyebrow">IP</div><div class="v">${t.cps.patent?"Clean":"Delayed"}</div><small>${t.cps.patent?"assigned at closing":"assigned after 7 months, ₹4 Cr"}</small></div></div>
+<h3>Value bridge</h3>${bridgeSVG(o.bridge,o.valueCreated)}${maths("",`Value now = (EBITDA ${f(o.ebitda,0)} + synergies ${f(o.synergies,0)}) × ${FIN.exitMultiple}x − litigation ${f(o.litCost,0)} − FX ${f(o.ecbLoss+o.hedgeCost,0)} = <b>${cr(o.valueNow)}</b>\nInvested = EV ${t.ev} + earn-out paid ${f(o.eoPaid,0)} + one-time ${f(o.oneTime,0)} = <b>${cr(o.invested)}</b>\nValue created = <b>${cr(o.valueCreated)}</b>\nROIC = (${f(o.ebitda+o.synergies,0)} − D&A ${T.da+2}) × (1−${A.tax}%) ÷ ${f(o.invested,0)} = <b>${f(o.roic,1)}%</b>`)}
+<div class="twist"><h3>Twist · the news this morning</h3><p>AgriNova's parent has just been acquired by a global major that already sources the same active from a Chinese supplier at 12% lower cost. AgriNova's purchasing head — Mr. Deshpande's friend of 15 years — has been retired. The contract has 12 months to run.</p><p><b>What do you do now, and what should you have done in Round 3 to not be here?</b></p></div></div>
+${R4_FORM()}</div>`; }
+function R4_FORM(){ const r=S.r4; const dims=[["fit","Strategic fit","Are we stronger strategically than before?"],["syn","Synergies","Are we delivering the promised synergies?"],["ret","Financial returns","Is the acquisition improving returns?"],["risk","Risk management","Are key risks under control?"],["cap","Capital efficiency","Are we using capital more efficiently?"],["stk","Stakeholder value","Are shareholders and key stakeholders better off?"]];
+  return `<div class="decision"><div class="head"><div><div class="eyebrow">Decision · lock in to finish Round 4</div><h2>Value-realisation scorecard</h2></div><span class="stamp">LOCKED</span></div>
+<div class="scores">${dims.map(([k,l,q])=>`<div class="sc"><b>${l}</b><small>${q}</small><div class="stars" data-k="${k}">${[1,2,3,4,5].map(n=>`<button class="${r.scores[k]===n?"on":""}" data-n="${n}">${n}</button>`).join("")}</div></div>`).join("")}</div>
+<div class="field"><label>The three largest gaps between plan and actual — and the decision each traces back to<small>Name the round and the specific choice or omission.</small></label>${r.gaps.map((g,i)=>`<div class="gap"><input type="text" data-g="${i}" placeholder="Gap ${i+1}" value="${esc(g.text)}"><select data-gs="${i}"><option value="">Traces to…</option>${["Round 1 · hurdle / allocation","Round 2 · diligence / price","Round 3 · terms","Round 3 · people","Round 3 · funding / hedge","Bad luck (defend this)"].map(o=>`<option ${g.src===o?"selected":""}>${o}</option>`).join("")}</select></div>`).join("")}</div>
+<div class="field"><label>What do you do now?<small>About the customer, the loan, the earn-out, the people.</small></label><textarea id="now">${esc(r.now)}</textarea></div>
+<div class="field"><label>If we had to do it again — what would we do differently, and what would we refuse to do?</label><textarea id="again">${esc(r.again)}</textarea></div>
+<div class="debrief"><h3>After the lock-in</h3><p>Price was set in Round 3, but value was decided in Rounds 1 and 2 — what you chose to buy and what you refused to pay for — and realised, or not, in the eighteen months after closing. Put the nine-step journey back up: most teams mark valuation or structure as the step where value was lost. Push further back. The root is usually that no hurdle was ever fixed before the target had a name.</p>
+${r.locked?`<div class="actions"><button class="btn primary" onclick="S.view='sandbox';save();render()">Open the sandbox →</button></div>`:""}</div>
+${lockBar("r4",false,"Score all six dimensions and name three gaps with their source.")}</div>`; }
+function ASIDE_R4(){ return `
+<div class="note"><div class="eyebrow">CFO's note · Round 4</div><h4>Outcomes are decisions with a delay</h4><p>Almost every line in the outcome table has a cause in an earlier round: a clause, a promise, a metric, a loan. “Bad luck” is allowed as an answer only if you can show the decision that would have made the luck irrelevant.</p></div>
+<div class="note"><div class="eyebrow">Reading the bridge</div><h4>Where value went</h4><p>The value bridge walks from the price you paid to what you now own. Bars to the left are leaks: each one maps to a term sheet line you did or did not write.</p></div>
+<div class="note"><div class="eyebrow">Concentration compounds</div><h4>The twist is not random</h4><p>A customer that is 30% of revenue carries its own ownership risk. When your customer is acquired, your contract is renegotiated by strangers. Diligence saw the number; the term sheet had to act on it.</p></div>`; }
+function bridgeSVG(items,total){
+  const W=640,H=40+items.length*30+40, L=190; let run=0; const vals=items.map(([k,v])=>{ const a=run; run+=v; return [k,v,a,run]; });
+  const min=Math.min(0,...vals.map(v=>Math.min(v[2],v[3]))), max=Math.max(0,...vals.map(v=>Math.max(v[2],v[3]))); const sx=x=>L+(x-min)/(max-min||1)*(W-L-20);
+  let s=`<svg class="bridge" viewBox="0 0 ${W} ${H}" role="img" aria-label="Value bridge"><line x1="${sx(0)}" y1="10" x2="${sx(0)}" y2="${H-30}" stroke="var(--ink3)" stroke-dasharray="3 3"/>`;
+  vals.forEach(([k,v,a,b],i)=>{ const y=20+i*30; const x1=sx(Math.min(a,b)), x2=sx(Math.max(a,b)); s+=`<text x="${L-8}" y="${y+14}" text-anchor="end" font-size="11" fill="var(--ink2)" font-family="IBM Plex Sans">${k}</text><rect x="${x1}" y="${y}" width="${Math.max(1,x2-x1)}" height="20" fill="${v<0?"var(--bad)":"var(--good)"}" opacity=".85"/><text x="${v<0?x1-4:x2+4}" y="${y+14}" text-anchor="${v<0?"end":"start"}" font-size="11" fill="var(--ink)" font-family="IBM Plex Mono">${v<0?"−":"+"}${f(Math.abs(v),0)}</text>`; });
+  const y=20+items.length*30; s+=`<text x="${L-8}" y="${y+14}" text-anchor="end" font-size="11" font-weight="600" fill="var(--ink)" font-family="IBM Plex Sans">Value created</text><rect x="${sx(Math.min(0,total))}" y="${y}" width="${Math.max(1,Math.abs(sx(total)-sx(0)))}" height="20" fill="${total<0?"var(--bad)":"var(--good)"}"/><text x="${total<0?sx(total)-4:sx(total)+4}" y="${y+14}" text-anchor="${total<0?"end":"start"}" font-size="11" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono">${cr(total)}</text></svg>`;
+  return s;
+}
+function wireR4(){
+  const r=S.r4;
+  document.querySelectorAll(".stars").forEach(st=>st.querySelectorAll("button").forEach(b=>b.onclick=()=>{ if(r.locked) return; r.scores[st.dataset.k]=+b.dataset.n; st.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); save(); gate(); }));
+  document.querySelectorAll("input[data-g]").forEach(el=>el.addEventListener("input",e=>{ r.gaps[+e.target.dataset.g].text=e.target.value; save(); gate(); }));
+  document.querySelectorAll("select[data-gs]").forEach(el=>el.addEventListener("input",e=>{ r.gaps[+e.target.dataset.gs].src=e.target.value; save(); gate(); }));
+  ["now","again"].forEach(id=>document.getElementById(id).addEventListener("input",e=>{ r[id]=e.target.value; save(); }));
+  document.getElementById("lockBtn").onclick=()=>lockRound("r4");
+  function gate(){ if(r.locked) return; const ok=Object.keys(r.scores).length===6 && r.gaps.every(g=>g.text.trim()&&g.src); document.getElementById("lockBtn").disabled=!ok; }
+  gate();
+}
+
+/* =========================================================
+   SANDBOX
+   ========================================================= */
+function SANDBOX(){ const sb=S.sandbox; if(!sb.current) sb.current={ name:"Scenario "+(sb.scenarios.length+1), terms:JSON.parse(JSON.stringify(S.r3)), sc:ENGINE.defaultScenario() };
+  return `<div class="card lead"><div class="eyebrow">Sandbox · after Round 4</div><h1>What if we had chosen differently?</h1><p class="sub">Replay the term sheet and the world it met. Your locked path stays as the benchmark; the “defensible deal” is the instructor's reference structure.</p></div>
+<div class="card"><div class="scenlist" id="scenList"></div>
+<div class="scen"><div class="col"><h4>The deal you strike</h4>
+<div class="field"><label>Headline EV <span class="rangeval" id="s_evVal"></span></label><input type="range" id="s_ev" min="500" max="850" step="10"></div>
+<div class="field"><div class="inline"><div><label class="hint">Earn-out (₹ Cr)</label><input type="number" id="s_earnout" step="10" min="0"></div><div><label class="hint">Linked to</label><select id="s_eoMetric"><option value="ebitda">Reported EBITDA</option><option value="revenue">Revenue</option><option value="cashEbitda">Cash-converted EBITDA</option><option value="customer">Named-customer revenue</option></select></div></div></div>
+<div class="field"><div class="inline"><div><label class="hint">Escrow (₹ Cr)</label><input type="number" id="s_escrow" step="5" min="0"></div><div><label class="hint">Indemnity</label><select id="s_indemnity"><option value="none">None</option><option value="capped">Capped</option><option value="uncapped">Uncapped</option></select></div></div></div>
+<div class="field"><label class="hint">Conditions precedent</label><div class="checks">${["agrinova:AgriNova consent","patent:Patent assignment","trademark:Trademark","cto:Consent-to-operate","keyperson:Key-person agreements"].map(x=>{const [k,l]=x.split(":");return `<label><input type="checkbox" id="s_cp_${k}"> ${l}</label>`;}).join("")}</div></div>
+<div class="field"><div class="inline"><div><label class="hint">No-retrenchment</label><select id="s_retrench"><option value="none">None</option><option value="12">12 months</option><option value="18">18 months</option><option value="36">3 years</option></select></div><div><label class="hint">Founder</label><select id="s_founder"><option value="none">No role</option><option value="advisor">Advisor</option><option value="chairman">Chairman Emeritus</option></select></div><div><label class="hint">Retention (₹ Cr)</label><input type="number" id="s_retention" step="1" min="0"></div></div></div>
+<div class="field"><label class="hint">Funding (₹ Cr) — must add to EV − ${T.netDebt}</label><div class="inline"><div><label class="hint">Cash</label><input type="number" id="s_cash" step="10"></div><div><label class="hint">INR loan</label><input type="number" id="s_loan" step="10"></div><div><label class="hint">USD ECB</label><input type="number" id="s_ecb" step="10"></div><div><label class="hint">Shares</label><input type="number" id="s_shares" step="10"></div></div><div style="margin-top:.5rem"><label class="hint">ECB hedge <span id="s_hedgeVal" class="rangeval"></span></label><input type="range" id="s_hedge" min="0" max="100" step="10"></div><div class="total" id="s_fund"></div></div>
+</div>
+<div class="col"><h4>The world it meets</h4>
+<div class="field"><label class="hint">Rupee move vs USD <span id="s_inrVal" class="rangeval"></span></label><input type="range" id="s_inr" min="-15" max="5" step="1"></div>
+<div class="field"><label class="hint">AgriNova outcome</label><select id="s_agrinova"><option value="auto">Follows your consent condition</option><option value="renew">Renews on good terms</option><option value="discount">Renews at 8% lower price</option><option value="lose">Leaves for a Chinese supplier</option></select></div>
+<div class="field"><label class="hint">Synergy delivery</label><select id="s_synergyRate"><option value="auto">Follows your people commitments</option><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option></select></div>
+<div class="field"><div class="inline"><div><label class="hint">Litigation settles at (₹ Cr)</label><input type="number" id="s_litigation" step="5" min="0"></div><div><label class="hint">Exit multiple</label><input type="number" id="s_exitMultiple" step="0.5" min="6"></div><div><label class="hint">Vardhan core EBITDA</label><input type="number" id="s_coreEbitda" step="10"></div></div></div>
+<div class="seller" style="margin-top:1rem"><div class="eyebrow">Seller's response</div><div class="meter" id="s_meter"><i></i></div><div id="s_verdict" style="font-weight:600"></div></div>
+<div class="actions"><input type="text" id="s_name" placeholder="Scenario name" style="font:inherit;padding:.4rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)"><button class="btn primary" id="s_save">Save scenario</button><button class="btn" id="s_def">Load defensible deal</button><button class="btn" id="s_mine">Load my locked deal</button></div></div></div>
+<h3>Compare</h3><div class="twrap"><table class="compare" id="cmp"></table></div>
+<h3>Value bridge · this scenario</h3><div id="s_bridge"></div><div id="s_why" style="font-size:.88rem"></div></div>`; }
+function ASIDE_SANDBOX(){ return `<div class="note"><div class="eyebrow">CFO's note · Sandbox</div><h4>Find the lever that matters</h4><p>Change one thing at a time. The question is not “what is the best deal?” but “which single choice moved value the most?” It is rarely the rupee.</p></div><div class="note"><div class="eyebrow">Fragility</div><h4>Structure decides how a shock lands</h4><p>The same rupee move, the same customer, the same lawsuit — and different deals produce very different outcomes. That difference is the term sheet.</p></div><div class="note"><div class="eyebrow">Walking away</div><h4>Compare with not doing the deal</h4><p>Push the price to where the seller rejects you. The comparison row shows what Vardhan would have been worth on its own.</p></div>`; }
+function wireSandbox(){
+  const sb=S.sandbox; let cur=sb.current;
+  const ids={ev:"s_ev",earnout:"s_earnout",eoMetric:"s_eoMetric",escrow:"s_escrow",indemnity:"s_indemnity",retrench:"s_retrench",founder:"s_founder",retention:"s_retention",cash:"s_cash",loan:"s_loan",ecb:"s_ecb",shares:"s_shares",hedge:"s_hedge"};
+  const scids={inr:"s_inr",agrinova:"s_agrinova",synergyRate:"s_synergyRate",litigation:"s_litigation",exitMultiple:"s_exitMultiple",coreEbitda:"s_coreEbitda"};
+  function fill(){ Object.entries(ids).forEach(([k,id])=>document.getElementById(id).value=cur.terms[k]); ["agrinova","patent","trademark","cto","keyperson"].forEach(k=>document.getElementById("s_cp_"+k).checked=!!cur.terms.cps[k]); Object.entries(scids).forEach(([k,id])=>document.getElementById(id).value=cur.sc[k]); document.getElementById("s_name").value=cur.name; }
+  function read(){ Object.entries(ids).forEach(([k,id])=>{ const el=document.getElementById(id); cur.terms[k]=el.type==="number"||el.type==="range"?+el.value||0:el.value; }); ["agrinova","patent","trademark","cto","keyperson"].forEach(k=>cur.terms.cps[k]=document.getElementById("s_cp_"+k).checked); Object.entries(scids).forEach(([k,id])=>{ const el=document.getElementById(id); cur.sc[k]=el.type==="number"||el.type==="range"?+el.value:el.value; }); cur.name=document.getElementById("s_name").value||cur.name; sb.current=cur; save(); }
+  document.querySelectorAll("#main input,#main select").forEach(el=>el.addEventListener("input",()=>{ read(); calc(); }));
+  document.getElementById("s_save").onclick=()=>{ read(); sb.scenarios.push(JSON.parse(JSON.stringify(cur))); cur=sb.current={ name:"Scenario "+(sb.scenarios.length+1), terms:JSON.parse(JSON.stringify(cur.terms)), sc:{...cur.sc} }; save(); fill(); calc(); toast("Scenario saved."); };
+  document.getElementById("s_def").onclick=()=>{ cur.terms=Object.assign({},cur.terms,ENGINE.defensible()); cur.name="Defensible deal"; fill(); read(); calc(); };
+  document.getElementById("s_mine").onclick=()=>{ cur.terms=JSON.parse(JSON.stringify(S.r3)); cur.name="My locked deal"; fill(); read(); calc(); };
+  function calc(){
+    const t=cur.terms, fu=ENGINE.funding(t), sr=ENGINE.seller(t), o=ENGINE.outcome(t,cur.sc);
+    document.getElementById("s_evVal").textContent=cr(t.ev)+" · "+f((t.ev+t.earnout)/T.adjEbitda,1)+"x adj. EBITDA"; document.getElementById("s_hedgeVal").textContent=t.hedge+"%"; document.getElementById("s_inrVal").textContent=(cur.sc.inr>0?"+":"")+cur.sc.inr+"%";
+    const ft=document.getElementById("s_fund"); ft.className="total "+(fu.ok?"good":"bad"); ft.innerHTML=`<span>Sources ${cr(fu.sum)} vs equity ${cr(fu.upfrontEq)}</span><span class="num">${fu.ok?"✓":"gap "+cr(fu.gap)} · leverage ${f(fu.lev,1)}x</span>`;
+    const mt=document.getElementById("s_meter"); mt.className="meter "+(sr.accepted?"":"bad"); mt.firstElementChild.style.width=clamp(sr.score,0,100)+"%"; document.getElementById("s_verdict").textContent=sr.verdict+(sr.accepted?"":" (no deal — compare with the stand-alone row)");
+    // compare table
+    const rows=[["My locked deal",S.r3,ENGINE.defaultScenario(),S.r3.accepted!==false],["Defensible deal",Object.assign({},S.r3,ENGINE.defensible()),ENGINE.defaultScenario(),true],[cur.name+" (editing)",t,cur.sc,sr.accepted],...sb.scenarios.map(s=>[s.name,s.terms,s.sc,ENGINE.seller(s.terms).accepted])];
+    const cols=["Scenario","EV + earn-out","Seller","Revenue","EBITDA+syn","Cash conv.","ROIC","Leverage","Share price","Value created"];
+    document.getElementById("cmp").innerHTML=`<tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr>`+rows.map(([n,tt,sc,acc])=>{ if(!acc) return `<tr><td>${n}</td><td class="n">${cr(tt.ev+tt.earnout)}</td><td><span class="pill bad">PE wins</span></td><td colspan="5" class="hint">No deal. Vardhan stand-alone: buyback + greenfield; share price ≈ ₹745.</td><td class="n">₹745</td><td class="n">—</td></tr>`; const oo=ENGINE.outcome(tt,sc); return `<tr><td>${n}</td><td class="n">${cr(tt.ev+tt.earnout)}</td><td><span class="pill good">Deal</span></td><td class="n">${f(oo.revenue,0)}</td><td class="n">${f(oo.ebitda+oo.synergies,0)}</td><td class="n">${f(oo.conv*100,0)}%</td><td class="n" style="color:${oo.roic<A.wacc?"var(--bad)":"var(--good)"}">${f(oo.roic,1)}%</td><td class="n">${f(oo.lev,1)}x</td><td class="n">₹${f(oo.price,0)}</td><td class="n" style="font-weight:600;color:${oo.valueCreated<0?"var(--bad)":"var(--good)"}">${cr(oo.valueCreated)}</td></tr>`; }).join("");
+    document.getElementById("s_bridge").innerHTML=sr.accepted?bridgeSVG(o.bridge,o.valueCreated):`<p class="hint">No deal in this scenario.</p>`;
+    document.getElementById("s_why").innerHTML=sr.accepted?o.why.map(([k,v])=>`<p><b>${k}.</b> ${v}</p>`).join(""):"";
+    const sl=document.getElementById("scenList"); sl.innerHTML=`<span class="hint" style="align-self:center">Saved:</span>`+(sb.scenarios.length?sb.scenarios.map((s,i)=>`<button data-i="${i}">${s.name}</button>`).join(""):`<span class="hint" style="align-self:center">none yet</span>`); sl.querySelectorAll("button").forEach(b=>b.onclick=()=>{ cur=sb.current=JSON.parse(JSON.stringify(sb.scenarios[+b.dataset.i])); fill(); calc(); });
+  }
+  fill(); calc();
+}
+
+/* =========================================================
+   INSTRUCTOR
+   ========================================================= */
+function initInstructor(){
+  const q=new URLSearchParams(location.search); if(q.get("instructor")==="1"){ S.instructor=true; }
+  document.getElementById("unlockBtn").onclick=()=>{ S.unlocked=!S.unlocked; save(); render(); toast(S.unlocked?"All rounds unlocked.":"Gating restored."); };
+  document.getElementById("exitInstr").onclick=()=>{ S.instructor=false; S.unlocked=false; save(); history.replaceState(null,"",location.pathname); render(); };
+  document.getElementById("dashBtn").onclick=()=>document.getElementById("dashFiles").click();
+  document.getElementById("dashFiles").onchange=async e=>{ const files=[...e.target.files]; const teams=[]; for(const fl of files){ try{ const j=JSON.parse(await fl.text()); if(j.app==="project-saraswati") teams.push(j.state); }catch(x){} } showDash(teams); e.target.value=""; };
+}
+function showDash(teams){
+  const main=document.getElementById("main"), aside=document.getElementById("aside");
+  const rows=teams.map(s=>{ const o=s.r3&&s.r3.locked&&s.r3.accepted!==false?ENGINE.outcome(s.r3):null; const sr=s.r3?ENGINE.seller(s.r3):null; const docs=s.r2?DOCS.map(d=>s.r2.docs[d.id]?"●":"○").join(""):""; return `<tr><td><b>${esc(s.team||"—")}</b></td><td class="n">${s.r1?`${s.r1.acquire}/${s.r1.ret}/${s.r1.retain}`:""}</td><td class="n">${s.r1?s.r1.hurdle+"%":""}</td><td class="mono">${docs}</td><td class="n">${s.r2?s.r2.findings.filter(x=>x.text.trim()).length:""}</td><td class="n">${s.r2?f(T.ebitda+s.r2.adjustments.reduce((a,x)=>a+(+x.amt||0),0),0):""}</td><td class="n">${s.r2?cr(+s.r2.maxEV||0):""}</td><td class="n">${s.r3?cr(s.r3.ev)+(s.r3.earnout?"+"+s.r3.earnout:""):""}</td><td>${s.r3&&s.r3.locked?(s.r3.accepted===false?'<span class="pill bad">PE won</span>':'<span class="pill good">Deal</span>'):""}</td><td class="n">${o?f(o.roic,1)+"%":""}</td><td class="n" style="color:${o&&o.valueCreated<0?"var(--bad)":"var(--good)"}">${o?cr(o.valueCreated):""}</td><td class="n">${s.r4&&s.r4.locked?Object.values(s.r4.scores).reduce((a,b)=>a+b,0)/6:""}</td></tr>`; }).join("");
+  main.innerHTML=`<div class="card lead dash"><div class="eyebrow">Instructor dashboard</div><h1>${teams.length} team file${teams.length===1?"":"s"} loaded</h1><p class="sub">Docs column: ● opened ○ never opened, in the order customer · counsel · IP · financials.</p>
+<div class="twrap"><table><tr><th>Team</th><th class="n">Acq/Ret/Retain</th><th class="n">Hurdle</th><th>Docs</th><th class="n">Findings</th><th class="n">Adj. EBITDA</th><th class="n">Max EV</th><th class="n">Deal EV</th><th>Result</th><th class="n">ROIC</th><th class="n">Value created</th><th class="n">Self-score</th></tr>${rows}</table></div>
+<h3>Gap traces</h3>${teams.map(s=>s.r4&&s.r4.gaps.some(g=>g.text)?`<p><b>${esc(s.team)}</b>: ${s.r4.gaps.filter(g=>g.text).map(g=>esc(g.text)+" <span class='pill lock'>"+esc(g.src||"?")+"</span>").join(" · ")}</p>`:"").join("")}</div>`;
+  aside.innerHTML=`<div class="note"><div class="eyebrow">Reading the room</div><h4>What to look for</h4><p>Teams that never opened the financials (○ in position 4) and still set a high maximum. Teams whose hurdle was below 14%. Teams with earn-outs on reported EBITDA and low cash conversion. The team that walked away — ask whether they would have won.</p></div>`;
+  window.scrollTo({top:0});
+}
+
+/* =========================================================
+   GLOSSARY ENGINE
+   ========================================================= */
+const GL=GLOSSARY.map(([k,d,w])=>({keys:k.split("|"),label:k.split("|")[0],def:d,why:w}));
+const GLIDX=[]; GL.forEach((g,i)=>g.keys.forEach(k=>GLIDX.push({k,i}))); GLIDX.sort((a,b)=>b.k.length-a.k.length);
+const RX=new RegExp("(?<![\\w-])("+GLIDX.map(x=>x.k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(s|es)?(?![\\w-])","gi");
+function glossify(root){
+  const seen=new Set();
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{ const p=n.parentElement; if(!p||p.closest("input,textarea,select,option,script,style,.term,.maths,th,summary,.kpi,.eyebrow,h1,h2,h3,h4,.stamp,.pill,.rangeval,.total,.tabs,.dochead,.stars,svg,.mono")) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; }});
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{ const txt=n.nodeValue; RX.lastIndex=0; if(!RX.test(txt)) return; RX.lastIndex=0; const frag=document.createDocumentFragment(); let last=0,m;
+    while((m=RX.exec(txt))){ const hit=GLIDX.find(x=>x.k.toLowerCase()===m[1].toLowerCase()); if(!hit) continue; frag.appendChild(document.createTextNode(txt.slice(last,m.index))); const sp=document.createElement("span"); sp.className="term"+(seen.has(hit.i)?"":" first"); seen.add(hit.i); sp.textContent=m[0]; sp.dataset.g=hit.i; sp.tabIndex=0; frag.appendChild(sp); last=m.index+m[0].length; }
+    frag.appendChild(document.createTextNode(txt.slice(last))); n.parentNode.replaceChild(frag,n); });
+}
+const tip=document.getElementById("tip");
+function showTip(el){ const g=GL[el.dataset.g]; tip.innerHTML=`<b>${g.label}</b>${g.def}${g.why?`<div class="why">${g.why}</div>`:""}`; tip.classList.add("show"); const r=el.getBoundingClientRect(); let x=r.left,y=r.bottom+8; tip.style.left="0";tip.style.top="0"; const tw=tip.offsetWidth,th=tip.offsetHeight; if(x+tw>innerWidth-12) x=innerWidth-tw-12; if(y+th>innerHeight-12) y=r.top-th-8; tip.style.left=x+"px"; tip.style.top=y+"px"; }
+function hideTip(){ tip.classList.remove("show"); }
+document.addEventListener("mouseover",e=>{ const t=e.target.closest(".term"); if(t) showTip(t); });
+document.addEventListener("mouseout",e=>{ if(e.target.closest(".term")) hideTip(); });
+document.addEventListener("focusin",e=>{ const t=e.target.closest(".term"); if(t) showTip(t); });
+document.addEventListener("focusout",e=>{ if(e.target.closest(".term")) hideTip(); });
+document.addEventListener("click",e=>{ const t=e.target.closest(".term"); if(t){ tip.classList.contains("show")?hideTip():showTip(t); } else if(!e.target.closest("#tip")) hideTip(); });
+window.addEventListener("scroll",hideTip,{passive:true});
+function renderGloss(q=""){ const dl=document.getElementById("glossList"); dl.innerHTML=""; GL.filter(g=>!q||g.label.toLowerCase().includes(q)||g.def.toLowerCase().includes(q)).sort((a,b)=>a.label.localeCompare(b.label)).forEach(g=>dl.insertAdjacentHTML("beforeend",`<dt>${g.label}</dt><dd>${g.def}${g.why?` <em>${g.why}</em>`:""}</dd>`)); }
+document.getElementById("glossBtn").onclick=()=>{ document.getElementById("gloss").classList.add("open"); renderGloss(); document.getElementById("glossSearch").focus(); };
+document.getElementById("glossClose").onclick=()=>document.getElementById("gloss").classList.remove("open");
+document.getElementById("glossSearch").oninput=e=>renderGloss(e.target.value.toLowerCase());
+
+/* =========================================================
+   TOP BAR
+   ========================================================= */
+document.getElementById("team").addEventListener("input",e=>{ S.team=e.target.value; save(); });
+document.getElementById("exportBtn").onclick=()=>{ const blob=new Blob([JSON.stringify({app:"project-saraswati",version:2,exportedAt:new Date().toISOString(),state:S},null,2)],{type:"application/json"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=`saraswati_${(S.team||"team").replace(/\W+/g,"_")}.json`; a.click(); toast("Exported."); };
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=e=>{ const fl=e.target.files[0]; if(!fl) return; const rd=new FileReader(); rd.onload=()=>{ try{ const j=JSON.parse(rd.result); if(j.app!=="project-saraswati") throw 0; S=Object.assign(blank(),j.state); save(); render(); toast("Imported "+(S.team||"team")+"."); }catch(x){ toast("That file is not a Project Saraswati export."); } }; rd.readAsText(fl); e.target.value=""; };
+document.getElementById("resetBtn").onclick=()=>{ if(confirm("Clear everything saved on this device, including locked rounds?")){ const ins=S.instructor; S=blank(); S.instructor=ins; save(); render(); toast("Reset."); } };
+
+initInstructor(); render();
+</script>
+</body>
+</html>
