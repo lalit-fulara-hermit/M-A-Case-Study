@@ -247,6 +247,9 @@ textarea{font:inherit;font-size:.92rem;width:100%;min-height:72px;padding:.5rem 
 /* =========================================================
    CASE CONTENT — edit this file to change the case
    ========================================================= */
+/* Instructor passphrase — click the "Project Saraswati" name three times, then enter this. Change it before class. */
+const INSTRUCTOR_PASSPHRASE = "hurdle14";
+
 const CASE = {
   acquirer: { name:"Vardhan Specialty Chemicals", revenue:3000, ebitda:450, pat:270, shares:10, price:730, cash:1000, promoter:52, cashYield:6.5, wacc:11, tax:25 },
   target:   { name:"Saraswati Agro-Actives", revenue:500, ebitda:60, adjEbitda:45, nonRecurring:15, da:20, interest:9, pat:23, netDebt:100, growth:18, employees:900, askEV:800, synergies:15, exportShare:0.40, litigationClaim:50, litigationLikely:30 },
@@ -625,7 +628,7 @@ function INTRO(){ return `
 <tr><td>4 · Eighteen months later</td><td>Did we create value?</td><td>A scorecard, and each gap traced to an earlier decision</td></tr>
 <tr><td>Sandbox</td><td>What if we had chosen differently?</td><td>Scenarios compared against your locked path</td></tr></table></div></div>`; }
 function ASIDE_INTRO(){ return `<div class="note"><div class="eyebrow">Why rounds</div><h4>Value is lost early and noticed late</h4><p>Most acquisition value is destroyed by decisions made under incomplete information that later become irreversible: the price paid, the structure chosen, the debt taken on. Locking each round makes that irreversibility felt rather than described.</p></div>
-<div class="note"><div class="eyebrow">For the instructor</div><h4>Instructor mode</h4><p>Open the page with <span class="mono">?instructor=1</span> added to the address to see teaching notes, unlock all rounds and load team files into the dashboard.</p></div>`; }
+<div class="note"><div class="eyebrow">Before you begin</div><h4>Work as a team, decide as a CFO</h4><p>Argue, then commit. The answer sheet is not a form to fill; it is the memo you would put in front of the Board.</p></div>`; }
 
 /* =========================================================
    ROUND 1
@@ -945,9 +948,9 @@ function wireSandbox(){
    INSTRUCTOR
    ========================================================= */
 function initInstructor(){
-  const q=new URLSearchParams(location.search); if(q.get("instructor")==="1"){ S.instructor=true; }
+  let clicks=0, ct; document.querySelector(".top .brand").addEventListener("click",()=>{ clicks++; clearTimeout(ct); ct=setTimeout(()=>clicks=0,1500); if(clicks>=3){ clicks=0; if(S.instructor) return; const p=prompt("Instructor passphrase"); if(p===null) return; if(p.trim().toLowerCase()===INSTRUCTOR_PASSPHRASE.toLowerCase()){ S.instructor=true; save(); render(); toast("Instructor mode on."); } else toast("That is not the passphrase."); } });
   document.getElementById("unlockBtn").onclick=()=>{ S.unlocked=!S.unlocked; save(); render(); toast(S.unlocked?"All rounds unlocked.":"Gating restored."); };
-  document.getElementById("exitInstr").onclick=()=>{ S.instructor=false; S.unlocked=false; save(); history.replaceState(null,"",location.pathname); render(); };
+  document.getElementById("exitInstr").onclick=()=>{ S.instructor=false; S.unlocked=false; save(); render(); };
   document.getElementById("dashBtn").onclick=()=>document.getElementById("dashFiles").click();
   document.getElementById("dashFiles").onchange=async e=>{ const files=[...e.target.files]; const teams=[]; for(const fl of files){ try{ const j=JSON.parse(await fl.text()); if(j.app==="project-saraswati") teams.push(j.state); }catch(x){} } showDash(teams); e.target.value=""; };
 }
